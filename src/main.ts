@@ -5,7 +5,7 @@ import L from 'leaflet'
 import markerIcon from 'leaflet/dist/images/marker-icon.png'
 import markerIcon2x from 'leaflet/dist/images/marker-icon-2x.png'
 import markerShadow from 'leaflet/dist/images/marker-shadow.png'
-import { computePattern, type LatLng, type PatternInputs } from './pattern'
+import { computePattern, type LatLng, type PatternInputs, type PatternResult } from './pattern'
 
 interface DropZone { name: string, value: string, coordinates: LatLng }
 
@@ -116,8 +116,11 @@ function readInputs (): PatternInputs {
   }
 }
 
+// PROTOTYPE hook: a variant can supply the pattern from forecast winds
+export const prototypeHooks: { compute?: (landing: LatLng) => PatternResult } = {}
+
 function updateLandingPattern (): void {
-  const result = computePattern(marker.getLatLng(), readInputs())
+  const result = prototypeHooks.compute?.(marker.getLatLng()) ?? computePattern(marker.getLatLng(), readInputs())
   patternWarning.textContent = result.ok ? '' : result.warning
   patternWarning.hidden = result.ok
   byId('crab-angle-p').hidden = !result.ok
@@ -148,3 +151,8 @@ options.addEventListener('toggle', () => {
 })
 
 updateLandingPattern()
+
+// PROTOTYPE: forecast-wind variants, switched with ?variant=A|B|C
+void import('./prototype/variants').then(m => {
+  m.mount({ map, marker, redraw: updateLandingPattern, readInputs, selectedDropZone, dropZoneSelect })
+})

@@ -9,7 +9,8 @@
     "dev": "vite --host 0.0.0.0",
     "build": "tsc --noEmit && vite build",
     "typecheck": "tsc --noEmit",
-    "test": "vitest run"
+    "test": "vitest run",
+    "prototype": "vite --host 0.0.0.0 --port 5174 --strictPort"
   },
   "dependencies": {
     "bootstrap": "5.3.8",

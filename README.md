@@ -1,10 +1,8 @@
 # Landing Assist
 ![Site](https://img.shields.io/website?url=https%3A%2F%2Flandingassist.moverperfect.com)
-![GitHub deployments](https://img.shields.io/github/deployments/moverperfect/landingassist/github-pages?label=deployment)
 ![GitHub last commit](https://img.shields.io/github/last-commit/moverperfect/landingassist?label=last%20activity)
 ![GitHub issues](https://img.shields.io/github/issues-raw/moverperfect/landingassist)
 [![MegaLinter](https://github.com/moverperfect/landingassist/workflows/MegaLinter/badge.svg?branch=main)](https://github.com/moverperfect/landingassist/actions?query=workflow%3AMegaLinter+branch%3Amain)
-[![Quality Gate Status](https://sonarcloud.io/api/project_badges/measure?project=moverperfect_landingassist&metric=alert_status)](https://sonarcloud.io/summary/new_code?id=moverperfect_landingassist)
 ![GitHub](https://img.shields.io/github/license/moverperfect/landingassist)
 
 Landing Assist is a site that helps beginner skydivers to land accurately. This project provides a simple and interactive way to plan a landing pattern, considering variables such as wind speed, wind direction, and canopy speed. The site is built using HTML, CSS, and JavaScript, and uses the Leaflet library for the map functionality.
@@ -19,12 +17,16 @@ Landing Assist is a site that helps beginner skydivers to land accurately. This 
 * Displays landing pattern on a map with Bing Aerial imagery
 * Calculates and displays the crab angle
 
+## Hosting
+The site is static files in `public/`, served by a Cloudflare Worker (`wrangler.jsonc`) at `landingassist.moverperfect.com`. Cloudflare Workers Builds deploys `main` on every merge and builds a preview for each pull request.
+
+To run it locally: `npx wrangler dev`.
+
 ## GitHub Actions
 This project uses the following GitHub Actions:
 
 * Dependabot is fully enabled to automatically check for and update dependencies
-* MegaLinter is enabled for pull requests and branch pushes to ensure code quality
-* An action is triggered to deploy the project to GitHub Pages when changes are made to the main branch
+* MegaLinter lints every push and pull request, and is the required check for merging into main
 
 ## License
 This project is licensed under the GNU General Public License v3.0.

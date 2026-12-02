@@ -73,6 +73,17 @@ const crabLine = L.polyline(
 
 const marker = L.marker(selectedCoords).addTo(map)
 
+// Shown on the map, in place of the pattern, when the inputs can't make one
+// (below the zoom buttons, so it never covers them).
+const patternWarning = L.DomUtil.create('p', 'alert alert-danger fw-bold')
+patternWarning.id = 'pattern-warning'
+patternWarning.setAttribute('role', 'alert')
+patternWarning.hidden = true
+L.DomEvent.disableClickPropagation(patternWarning)
+L.DomEvent.disableScrollPropagation(patternWarning)
+const WarningControl = L.Control.extend({ onAdd: () => patternWarning })
+new WarningControl({ position: 'topleft' }).addTo(map)
+
 function onMapClick (e) {
   marker.setLatLng(e.latlng)
   updateLandingPattern()
@@ -83,53 +94,65 @@ function updateLandingPattern () {
   const windBearingInput = document.getElementById('wind-bearing')
   const rightHandPatternCheckbox =
     document.getElementById('right-hand-pattern')
-  const calculateCrabAngleCheckbox = document.getElementById(
-    'calculate-crab-angle'
-  )
+  const straightFlightCheckbox = document.getElementById('straight-flight')
   const downWindHeightInput = document.getElementById('downwind-height')
   const baseHeightInput = document.getElementById('base-height')
   const finalHeightInput = document.getElementById('final-height')
   const canopySpeedInput = document.getElementById('canopy-speed')
   const glideRatioInput = document.getElementById('glide-ratio')
 
-  const windSpeed = parseFloat(windSpeedInput.value) || 0
-  const windBearing = parseFloat(windBearingInput.value) || 0
+  const windSpeed = parseFloat(windSpeedInput.value)
+  const windBearing = parseFloat(windBearingInput.value)
   const rightHandPattern = rightHandPatternCheckbox.checked
-  const calculateCrabAngle = calculateCrabAngleCheckbox.checked
-  const downWindHeight = parseInt(downWindHeightInput.value)
-  const baseHeight = parseInt(baseHeightInput.value)
-  const finalHeight = parseInt(finalHeightInput.value)
-  const canopySpeed = parseFloat(canopySpeedInput.value) || 0
-  const glideRatio = parseFloat(glideRatioInput.value) || 0
+  const straightFlight = straightFlightCheckbox.checked
+  const downWindHeight = parseFloat(downWindHeightInput.value)
+  const baseHeight = parseFloat(baseHeightInput.value)
+  const finalHeight = parseFloat(finalHeightInput.value)
+  const canopySpeed = parseFloat(canopySpeedInput.value)
+  const glideRatio = parseFloat(glideRatioInput.value)
 
-  const latlngs = landingPattern.getLatLngs()
-  latlngs[0] = marker.getLatLng()
+  const warning = getInputWarning({
+    windSpeed,
+    windBearing,
+    canopySpeed,
+    glideRatio,
+    downWindHeight,
+    baseHeight,
+    finalHeight
+  })
+  patternWarning.textContent = warning
+  patternWarning.hidden = !warning
+  document.getElementById('crab-angle-p').hidden = Boolean(warning)
+  if (warning) {
+    landingPattern.setLatLngs([])
+    crabLine.setLatLngs([])
+    return
+  }
+
+  const landingCoords = marker.getLatLng()
   const finalCoords = calculateFinal(
-    latlngs[0],
+    landingCoords,
     glideRatio,
     windSpeed,
     canopySpeed,
     windBearing,
     finalHeight
   )
-  latlngs[1].lat = finalCoords.lat
-  latlngs[1].lng = finalCoords.lng
 
-  if (calculateCrabAngle) {
+  let baseCoords
+  if (straightFlight) {
     const baseDistance =
       (baseHeight - finalHeight) *
       glideRatio *
       (Math.sqrt(canopySpeed ** 2 - windSpeed ** 2) / canopySpeed)
     const baseBearing = windBearing + 90 * (rightHandPattern ? -1 : 1) + 180
 
-    const baseCoords = calculateDestination(
-      latlngs[1].lat,
-      latlngs[1].lng,
+    baseCoords = calculateDestination(
+      finalCoords.lat,
+      finalCoords.lng,
       baseDistance,
       baseBearing
     )
-    latlngs[2].lat = baseCoords.lat
-    latlngs[2].lng = baseCoords.lng
 
     const crabAngle = (
       (Math.asin(windSpeed / canopySpeed) * 180) /
@@ -155,14 +178,12 @@ function updateLandingPattern () {
       (rightHandPattern ? 1 : -1) *
         ((Math.atan(canopySpeed / windSpeed) * 180) / Math.PI)
 
-    const crosswind = calculateDestination(
-      latlngs[1].lat,
-      latlngs[1].lng,
+    baseCoords = calculateDestination(
+      finalCoords.lat,
+      finalCoords.lng,
       baseDistance,
       baseBearing
     )
-    latlngs[2].lat = crosswind.lat
-    latlngs[2].lng = crosswind.lng
 
     const crabAngle = (
       90 -
@@ -172,12 +193,12 @@ function updateLandingPattern () {
     document.getElementById('crab-angle').textContent = crabAngle
 
     const crabBearingCoord = calculateDestination(
-      crosswind.lat,
-      crosswind.lng,
+      baseCoords.lat,
+      baseCoords.lng,
       0.5 * baseDistance,
       baseBearing + 180 - (rightHandPattern ? -1 : 1) * crabAngle
     )
-    const crabLineLatLngs = [crosswind, crabBearingCoord]
+    const crabLineLatLngs = [baseCoords, crabBearingCoord]
     crabLine.setLatLngs(crabLineLatLngs)
   }
 
@@ -188,14 +209,43 @@ function updateLandingPattern () {
   const downWindBearing = windBearing
 
   const downWindCoords = calculateDestination(
-    latlngs[2].lat,
-    latlngs[2].lng,
+    baseCoords.lat,
+    baseCoords.lng,
     downWindDistance,
     downWindBearing
   )
-  latlngs[3].lat = downWindCoords.lat
-  latlngs[3].lng = downWindCoords.lng
-  landingPattern.setLatLngs(latlngs)
+  landingPattern.setLatLngs([
+    landingCoords,
+    finalCoords,
+    baseCoords,
+    downWindCoords
+  ])
+}
+
+// Returns why no pattern can be drawn for these inputs, or null when it can.
+function getInputWarning ({
+  windSpeed,
+  windBearing,
+  canopySpeed,
+  glideRatio,
+  downWindHeight,
+  baseHeight,
+  finalHeight
+}) {
+  // Negated comparisons so that blank (NaN) inputs fail too
+  if (!(windSpeed >= 0)) return 'Enter a wind speed of 0 or more.'
+  if (!Number.isFinite(windBearing)) return 'Enter a wind direction in degrees.'
+  if (!(canopySpeed > 0)) return 'Enter a canopy speed above 0.'
+  if (!(glideRatio > 0)) return 'Enter a glide ratio above 0.'
+  if (windSpeed >= canopySpeed) {
+    return 'The wind is as fast as or faster than your canopy, so you would ' +
+      'make no headway or go backwards on final. No pattern can be planned: ' +
+      'talk to your instructor before jumping.'
+  }
+  if (!(downWindHeight > baseHeight && baseHeight > finalHeight && finalHeight > 0)) {
+    return 'Heights must go downwind > base > final > 0 ft.'
+  }
+  return null
 }
 
 function calculateFinal (

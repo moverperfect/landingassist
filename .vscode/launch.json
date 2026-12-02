@@ -5,7 +5,7 @@
       "type": "msedge",
       "request": "launch",
       "name": "Open index.html",
-      "file": ".\\index.html"
+      "file": "${workspaceFolder}/public/index.html"
     }
   ]
 }

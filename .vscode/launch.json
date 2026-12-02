@@ -4,8 +4,8 @@
     {
       "type": "msedge",
       "request": "launch",
-      "name": "Open index.html",
-      "file": "${workspaceFolder}/public/index.html"
+      "name": "Open the dev server (run pnpm dev first)",
+      "url": "http://localhost:5173"
     }
   ]
 }

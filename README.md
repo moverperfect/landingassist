@@ -11,9 +11,10 @@ Landing Assist is a site that helps beginner skydivers to land accurately. This 
 
 ## Features
 * Select a drop zone from a dropdown list
-* Input wind speed, wind direction, and canopy speed
+* Input wind speed, wind direction (where the wind blows from), and canopy speed
+* Warns instead of drawing a pattern when the inputs can't make one, such as wind as fast as the canopy
 * Choose between a left-hand or right-hand landing pattern
-* Choose whether to calculate a crab angle or assume the parachutist faces - perpendicular to the wind during the crosswind section
+* Choose Straight Flight (two 90° turns, crabbing into the wind on base) or assume the parachutist faces perpendicular to the wind during the crosswind section
 * Optional advanced settings for downwind height, base height, and final height
 * Displays landing pattern on a map with Bing Aerial imagery
 * Calculates and displays the crab angle
@@ -22,7 +23,7 @@ Landing Assist is a site that helps beginner skydivers to land accurately. This 
 This project uses the following GitHub Actions:
 
 * Dependabot is fully enabled to automatically check for and update dependencies
-* Super-Linter is enabled for pull requests and branch pushes to ensure code quality
+* MegaLinter is enabled for pull requests and branch pushes to ensure code quality
 * An action is triggered to deploy the project to GitHub Pages when changes are made to the main branch
 
 ## License
@@ -30,6 +31,8 @@ This project is licensed under the GNU General Public License v3.0.
 
 ## Usage
 To use the site, visit <https://landingassist.moverperfect.com>
+
+Landing Assist is a planning aid only. Always fly your drop zone's landing pattern and follow your instructor's briefing.
 
 ## Contributing
 Contributions to this project are welcome. To contribute, please fork the repository and submit a pull request with your changes.

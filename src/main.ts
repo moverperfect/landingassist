@@ -68,7 +68,9 @@ class BingAerialLayer extends L.TileLayer {
   }
 }
 
-// Bundlers break Leaflet's own lookup of its marker images
+// Bundlers break Leaflet's own lookup of its marker images: give it the bundled URLs,
+// and an empty folder so it doesn't guess one from the CSS and prefix them with it
+L.Icon.Default.imagePath = ''
 L.Icon.Default.mergeOptions({ iconUrl: markerIcon, iconRetinaUrl: markerIcon2x, shadowUrl: markerShadow })
 
 const map = L.map(byId('map'), {

@@ -57,13 +57,15 @@ function selectedDropZone (): LatLng {
 /** Bing Maps aerial tiles, addressed by quadkey and spread over five servers. */
 class BingAerialLayer extends L.TileLayer {
   getTileUrl (coords: L.Coords): string {
+    // Annotated so linters without Leaflet's types installed still see numbers
+    const { x, y, z }: { x: number, y: number, z: number } = coords
     let quadKey = ''
-    for (let i = coords.z; i > 0; i--) {
+    for (let i = z; i > 0; i--) {
       const mask = 1 << (i - 1)
-      const digit = ((coords.x & mask) !== 0 ? 1 : 0) + ((coords.y & mask) !== 0 ? 2 : 0)
+      const digit = ((x & mask) !== 0 ? 1 : 0) + ((y & mask) !== 0 ? 2 : 0)
       quadKey += String(digit)
     }
-    const server = Math.abs(coords.x + coords.y) % 5
+    const server = Math.abs(x + y) % 5
     return `https://t${String(server)}.tiles.virtualearth.net/tiles/a${quadKey}.jpeg?g=1398`
   }
 }

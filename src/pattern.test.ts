@@ -23,7 +23,7 @@ function pattern (overrides: Partial<PatternInputs> = {}): Pattern {
 
 /** Distance in feet and bearing in degrees (0–360) from a to b. */
 function leg (a: LatLng, b: LatLng): { feet: number, bearing: number } {
-  const { s12 = NaN, azi1 = NaN } = Geodesic.WGS84.Inverse(a.lat, a.lng, b.lat, b.lng)
+  const { s12 = NaN, azi1 = NaN }: { s12?: number, azi1?: number } = Geodesic.WGS84.Inverse(a.lat, a.lng, b.lat, b.lng)
   return { feet: s12 / 0.3048, bearing: (azi1 + 360) % 360 }
 }
 

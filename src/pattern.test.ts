@@ -1,11 +1,16 @@
 import { Geodesic } from 'geographiclib-geodesic'
 import { describe, expect, it } from 'vitest'
-import { computePattern, getInputWarning, type LatLng, type Pattern, type PatternInputs } from './pattern'
+import { computePattern, getInputWarning, type LatLng, type Pattern, type PatternInputs, type Wind } from './pattern'
 
 const langar: LatLng = { lat: 52.8906, lng: -0.905659 }
+/** The same wind on every leg, which is what the page assumed before forecasts. */
+const everyLeg = (speed: number, from: number): PatternInputs['winds'] => {
+  const wind: Wind = { speed, from }
+  return { final: wind, base: wind, downWind: wind }
+}
+
 const inputs: PatternInputs = {
-  windSpeed: 10,
-  windBearing: 60,
+  winds: everyLeg(10, 60),
   canopySpeed: 20,
   glideRatio: 2.5,
   downWindHeight: 1000,
@@ -39,11 +44,11 @@ function expectPoints (actual: LatLng[], expected: Array<[number, number]>): voi
   })
 }
 
-describe('computePattern matches the page before the TypeScript move', () => {
+describe('computePattern with one wind on every leg matches the page before forecasts', () => {
   // Recorded from the live page (js/map.js) with the same inputs, at Langar
   it('straight flight', () => {
     const r = pattern()
-    expect(r.crabAngle).toBeCloseTo(30, 10)
+    expect(r.crabAngles.base).toBeCloseTo(30, 10)
     expectPoints(r.points, [
       [52.8906, -0.905659],
       [52.89008644092246, -0.9071296616263276],
@@ -54,7 +59,7 @@ describe('computePattern matches the page before the TypeScript move', () => {
 
   it('facing across the wind', () => {
     const r = pattern({ straightFlight: false })
-    expect(r.crabAngle).toBeCloseTo(26.565, 3)
+    expect(r.crabAngles.base).toBeCloseTo(26.565, 3)
     expectPoints(r.points, [
       [52.8906, -0.905659],
       [52.89008644092246, -0.9071296616263276],
@@ -64,8 +69,8 @@ describe('computePattern matches the page before the TypeScript move', () => {
   })
 
   it('no wind', () => {
-    const r = pattern({ windSpeed: 0 })
-    expect(r.crabAngle).toBe(0)
+    const r = pattern({ winds: everyLeg(0, 60) })
+    expect(r.crabAngles.base).toBeCloseTo(0, 10)
     expectPoints(r.points, [
       [52.8906, -0.905659],
       [52.88957286359306, -0.9086002884908655],
@@ -131,11 +136,12 @@ describe('computePattern geometry', () => {
 
 describe('getInputWarning', () => {
   it.each([
-    ['wind equal to canopy speed', { windSpeed: 20 }, /no headway or go backwards/],
-    ['wind faster than canopy', { windSpeed: 25 }, /no headway or go backwards/],
-    ['blank wind speed', { windSpeed: NaN }, /wind speed/],
-    ['negative wind speed', { windSpeed: -5 }, /wind speed/],
-    ['blank wind direction', { windBearing: NaN }, /wind direction/],
+    ['wind equal to canopy speed', { winds: everyLeg(20, 60) }, /no headway or go backwards/],
+    ['wind faster than canopy', { winds: everyLeg(25, 60) }, /no headway or go backwards/],
+    ['blank wind speed', { winds: everyLeg(NaN, 60) }, /wind speed/],
+    ['negative wind speed', { winds: everyLeg(-5, 60) }, /wind speed/],
+    ['blank wind direction', { winds: everyLeg(10, NaN) }, /wind direction/],
+    ['blank wind speed on one leg', { winds: { ...everyLeg(10, 60), base: { speed: NaN, from: 60 } } }, /base/],
     ['canopy speed 0', { canopySpeed: 0 }, /canopy speed/],
     ['blank canopy speed', { canopySpeed: NaN }, /canopy speed/],
     ['glide ratio 0', { glideRatio: 0 }, /glide ratio/],
@@ -149,7 +155,79 @@ describe('getInputWarning', () => {
     expect(computePattern(langar, values)).toEqual({ ok: false, warning: getInputWarning(values) })
   })
 
+  it('blames a blank height, not the missing winds it causes', () => {
+    expect(getInputWarning({ ...inputs, baseHeight: NaN, winds: everyLeg(NaN, NaN) })).toMatch(/Heights/)
+  })
+
   it('accepts wind just below canopy speed', () => {
-    expect(getInputWarning({ ...inputs, windSpeed: 19.99 })).toBeNull()
+    expect(getInputWarning({ ...inputs, winds: everyLeg(19.99, 60) })).toBeNull()
+  })
+})
+
+describe('computePattern with a different wind on each leg', () => {
+  const winds = (overrides: Partial<PatternInputs['winds']>): PatternInputs['winds'] => ({ ...everyLeg(10, 60), ...overrides })
+
+  it('lines the pattern up with the wind on final', () => {
+    const [landing, finalStart] = pattern({ winds: winds({ final: { speed: 5, from: 90 } }) }).points
+    expect(leg(landing, finalStart).bearing).toBeCloseTo(270, 6)
+  })
+
+  it('stretches only the downwind leg when the wind is stronger up there', () => {
+    const calm = pattern()
+    const r = pattern({ winds: winds({ downWind: { speed: 18, from: 60 } }) })
+    expect(r.points[1]).toEqual(calm.points[1])
+    expect(r.points[2]).toEqual(calm.points[2])
+    expect(leg(r.points[2], r.points[3]).feet).toBeCloseTo(400 * 2.5 * (20 + 18) / 20, 6)
+  })
+
+  it('shortens base flown into a headwind, with no crab', () => {
+    // Left-hand base is flown towards 150°; a wind from 150° is straight on the nose
+    const r = pattern({ winds: winds({ base: { speed: 10, from: 150 } }) })
+    expect(leg(r.points[1], r.points[2]).feet).toBeCloseTo(300 * 2.5 * (20 - 10) / 20, 6)
+    expect(r.crabAngles.base).toBeCloseTo(0, 6)
+  })
+
+  it('crabs base against its own wind, not the wind on final', () => {
+    // Final lines up with its own wind, so it never crabs; base still crabs against base's wind
+    const r = pattern({ winds: winds({ final: { speed: 5, from: 60 }, base: { speed: 10, from: 60 } }) })
+    expect(r.crabAngles.final).toBeCloseTo(0, 6)
+    expect(r.crabAngles.base).toBeCloseTo(30, 6)
+  })
+
+  it('reports the angle between heading and track on each leg', () => {
+    const r = pattern()
+    expect(r.crabAngles).toEqual({ final: expect.closeTo(0, 6), base: expect.closeTo(30, 6), downWind: expect.closeTo(0, 6) })
+  })
+
+  it('refuses a straight-flight base when the crosswind beats the canopy', () => {
+    const r = computePattern(langar, { ...inputs, winds: winds({ base: { speed: 21, from: 60 } }) })
+    expect(r).toMatchObject({ ok: false, warning: expect.stringMatching(/base/) })
+  })
+
+  it('still draws a facing-across base in that crosswind, drifting with it', () => {
+    const r = computePattern(langar, { ...inputs, straightFlight: false, winds: winds({ base: { speed: 21, from: 60 } }) })
+    expect(r.ok).toBe(true)
+  })
+
+  it('draws the pattern but cautions when an upper leg\'s wind is as fast as the canopy', () => {
+    const r = pattern({ winds: winds({ downWind: { speed: 24, from: 60 } }) })
+    expect(r.cautions).toEqual([expect.stringMatching(/downwind.*24 mph/i)])
+  })
+
+  it('refuses a leg flown into a headwind as fast as the canopy, even facing along it', () => {
+    // Downwind is flown towards 240°; a wind from 240° is a headwind on it
+    const r = computePattern(langar, { ...inputs, straightFlight: false, winds: winds({ downWind: { speed: 20, from: 240 } }) })
+    expect(r).toMatchObject({ ok: false, warning: expect.stringMatching(/downwind.*no headway/) })
+  })
+
+  it('reads directions outside 0–360° the same as inside', () => {
+    const a = pattern({ winds: everyLeg(10, 60) })
+    const b = pattern({ winds: everyLeg(10, 60 - 720) })
+    expectPoints(b.points, a.points.map(p => [p.lat, p.lng]))
+    expect(b.crabAngles.base).toBeCloseTo(30, 6)
+  })
+
+  it('has no cautions in light winds', () => {
+    expect(pattern().cautions).toEqual([])
   })
 })

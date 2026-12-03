@@ -5,53 +5,99 @@
   <meta charset="utf-8" />
   <title>Landing Assist: skydiving landing pattern planner</title>
   <meta name="description"
-    content="Discover a landing assist map for Drop Zones (DZ) using aerial imagery. Customize wind speed, wind bearing, and landing pattern options to suit your needs. Explore downwind height, base height, final height, canopy speed, and glide ratio options. The map is fully responsive and available in different screen sizes." />
-  <meta name="keywords"
-    content="landing assist map, drop zones, DZ, aerial imagery, wind speed, wind bearing, landing pattern, downwind height, base height, final height, canopy speed, glide ratio, responsive design" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    content="Plan a skydiving landing pattern on aerial imagery of your drop zone, using forecast winds for each leg: downwind, base and final." />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
 </head>
 
 <body>
-  <div class="container">
-    <div class="int-container">
-      <div class="settings" id="settings">
-        <p class="alert alert-warning small p-2 mb-2"><b>Planning aid only.</b> Always fly your drop zone's landing pattern and follow
-          your instructor's briefing. Winds change with height and over time, so check them before every jump.</p>
-        <label for="location-dropdown">Select a DZ:</label>
-        <select title="Select a location" id="location-dropdown">
-        </select>
-        <label for="wind-speed">Wind Speed (mph):</label>
-        <input type="number" id="wind-speed" name="wind-speed" value="10" />
-        <label for="wind-bearing">Wind Direction (°, where the wind blows from):</label>
-        <input type="number" id="wind-bearing" name="wind-bearing" value="60" />
-        <label for="right-hand-pattern">Right Hand Pattern:</label>
-        <input type="checkbox" id="right-hand-pattern" name="right-hand-pattern" value="false" />
-        <label for="straight-flight">Straight Flight:</label>
-        <input type="checkbox" id="straight-flight" name="straight-flight" value="false" />
-        <p>When disabled, it is assumed the parachutist faces perpendicular to the wind
-          during the crosswind section.</p>
-        <p>When enabled, the landing pattern will be 2 90° turns.</p>
-        <p id="crab-angle-p"><b>Crab Angle: <span id="crab-angle"></span>°</b></p>
-        <details id="options">
-          <summary>Options</summary>
-          <div id="options-container">
-            <label for="downwind-height">Downwind Height (ft):</label>
-            <input type="number" id="downwind-height" name="downwind-height" value="1000" />
-            <label for="base-height">Base Height (ft):</label>
-            <input type="number" id="base-height" name="base-height" value="600" />
-            <label for="final-height">Final Height (ft):</label>
-            <input type="number" id="final-height" name="final-height" value="300" />
-            <label for="canopy-speed">Canopy Speed (mph):</label>
-            <input type="number" id="canopy-speed" name="canopy-speed" value="20" />
-            <label for="glide-ratio">Glide Ratio:</label>
-            <input type="number" id="glide-ratio" name="glide-ratio" value="2.5" />
-            <p>Any speed unit works, as long as wind and canopy speed use the same one.</p>
-          </div>
-        </details>
-      </div>
-      <div id="map"></div>
+  <div id="map"></div>
+
+  <header id="top-panel" class="floating-panel">
+    <div class="top-row">
+      <select id="location-dropdown" aria-label="Drop zone"></select>
+      <button id="settings-button" type="button" class="icon-button" aria-label="Settings" aria-haspopup="dialog">⚙︎</button>
     </div>
-  </div>
+    <div class="forecast-row">
+      <span><label for="forecast-hour">Forecast</label>
+        <a class="credit" href="https://open-meteo.com/" target="_blank" rel="noopener" aria-label="Weather data by Open-Meteo.com">Open-Meteo</a></span>
+      <output id="forecast-time" for="forecast-hour">loading…</output>
+    </div>
+    <input id="forecast-hour" type="range" min="0" max="11" value="0" step="1" disabled />
+    <p id="wind-source" class="panel-note"></p>
+    <p id="pattern-warning" class="alert alert-danger" role="alert" hidden></p>
+    <ul id="pattern-cautions" class="alert alert-warning" role="status" hidden></ul>
+    <p class="panel-note"><b>Planning aid only.</b> Fly your drop zone's pattern and follow your instructor's briefing.</p>
+  </header>
+
+  <nav id="leg-chips" aria-label="Wind on each leg">
+    <button type="button" class="leg-chip" data-leg="downWind"></button>
+    <button type="button" class="leg-chip" data-leg="base"></button>
+    <button type="button" class="leg-chip" data-leg="final"></button>
+  </nav>
+
+  <dialog id="winds-dialog" aria-labelledby="winds-title">
+    <form method="dialog" novalidate>
+      <h2 id="winds-title" class="h5">Wind on each leg</h2>
+      <table class="table table-sm align-middle text-center">
+        <thead>
+          <tr><th scope="col">Leg</th><th scope="col">mph</th><th scope="col">From&nbsp;°</th><th scope="col">Crab</th></tr>
+        </thead>
+        <tbody>
+          <tr data-leg="downWind">
+            <th scope="row">Downwind <span class="leg-heights"></span></th>
+            <td><input id="wind-downwind-speed" type="number" step="any" inputmode="decimal" min="0" aria-label="Downwind wind speed, mph" /></td>
+            <td><input id="wind-downwind-from" type="number" step="any" inputmode="numeric" aria-label="Downwind wind direction, degrees it blows from" /></td>
+            <td class="leg-crab"></td>
+          </tr>
+          <tr data-leg="base">
+            <th scope="row">Base <span class="leg-heights"></span></th>
+            <td><input id="wind-base-speed" type="number" step="any" inputmode="decimal" min="0" aria-label="Base wind speed, mph" /></td>
+            <td><input id="wind-base-from" type="number" step="any" inputmode="numeric" aria-label="Base wind direction, degrees it blows from" /></td>
+            <td class="leg-crab"></td>
+          </tr>
+          <tr data-leg="final">
+            <th scope="row">Final <span class="leg-heights"></span></th>
+            <td><input id="wind-final-speed" type="number" step="any" inputmode="decimal" min="0" aria-label="Final wind speed, mph" /></td>
+            <td><input id="wind-final-from" type="number" step="any" inputmode="numeric" aria-label="Final wind direction, degrees it blows from" /></td>
+            <td class="leg-crab"></td>
+          </tr>
+        </tbody>
+      </table>
+      <p class="small">Direction is where the wind blows from. Editing a value overrides the forecast until you move the forecast slider.</p>
+      <div class="dialog-buttons">
+        <button id="use-forecast" type="button" class="btn btn-outline-primary">Use forecast</button>
+        <button type="submit" class="btn btn-primary">Done</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="settings-dialog" aria-labelledby="settings-title">
+    <form method="dialog" novalidate>
+      <h2 id="settings-title" class="h5">Settings</h2>
+      <p class="alert alert-warning small"><b>Planning aid only.</b> Always fly your drop zone's landing pattern and follow
+        your instructor's briefing. Winds change with height and over time, so check them before every jump.</p>
+      <label class="check"><input id="right-hand-pattern" type="checkbox" /> Right-hand pattern</label>
+      <label class="check"><input id="straight-flight" type="checkbox" /> Straight flight</label>
+      <p class="small">With straight flight, each leg's ground track is straight and you crab into the wind, making two
+        90° turns. Without it, you face along each leg and the wind drifts you.</p>
+      <div class="settings-grid">
+        <label for="canopy-speed">Canopy speed (mph)</label>
+        <input id="canopy-speed" type="number" step="any" inputmode="decimal" value="20" />
+        <label for="glide-ratio">Glide ratio</label>
+        <input id="glide-ratio" type="number" step="any" inputmode="decimal" value="2.5" />
+        <label for="downwind-height">Downwind height (ft)</label>
+        <input id="downwind-height" type="number" step="any" inputmode="numeric" value="1000" />
+        <label for="base-height">Base height (ft)</label>
+        <input id="base-height" type="number" step="any" inputmode="numeric" value="600" />
+        <label for="final-height">Final height (ft)</label>
+        <input id="final-height" type="number" step="any" inputmode="numeric" value="300" />
+      </div>
+      <p class="small"><a href="https://open-meteo.com/" target="_blank" rel="noopener">Weather data by Open-Meteo.com</a></p>
+      <div class="dialog-buttons">
+        <button type="submit" class="btn btn-primary">Done</button>
+      </div>
+    </form>
+  </dialog>
 
   <script type="module" src="/src/main.ts"></script>
 </body>

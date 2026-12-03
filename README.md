@@ -8,17 +8,21 @@
 Landing Assist is a site that helps beginner skydivers to land accurately. This project provides a simple and interactive way to plan a landing pattern, considering variables such as wind speed, wind direction, and canopy speed. The site is built using HTML, CSS, and JavaScript, and uses the Leaflet library for the map functionality.
 
 ## Features
-* Select a drop zone from a dropdown list
-* Input wind speed, wind direction (where the wind blows from), and canopy speed
-* Warns instead of drawing a pattern when the inputs can't make one, such as wind as fast as the canopy
-* Choose between a left-hand or right-hand landing pattern
-* Choose Straight Flight (two 90° turns, crabbing into the wind on base) or assume the parachutist faces perpendicular to the wind during the crosswind section
-* Optional advanced settings for downwind height, base height, and final height
-* Displays landing pattern on a map with Bing Aerial imagery
-* Calculates and displays the crab angle
+* Live forecast winds for the drop zone from [Open-Meteo](https://open-meteo.com/), averaged over each leg's heights: downwind, base and final
+* An hour slider to see how the pattern changes through the day
+* Tap a leg to see or override its wind; each leg shows its crab angle
+* Refuses to plan a leg the canopy can't fly (no headway, or in straight flight a crosswind it can't crab against), and cautions when a higher leg's wind is as fast as the canopy
+* Left-hand or right-hand pattern, straight flight (crabbing) or facing along each leg
+* Settings for canopy speed, glide ratio, and downwind, base and final heights
+* Phone first: a full-screen aerial map with the controls floating over it
 
 ## Development
-TypeScript, built with Vite, tested with Vitest. The landing pattern maths lives in `src/pattern.ts`, with its tests in `src/pattern.test.ts`; `src/main.ts` draws the map and reads the form.
+TypeScript, built with Vite, tested with Vitest:
+* `src/pattern.ts`: the landing pattern maths, flying each leg in its own wind
+* `src/forecast.ts`: reads Open-Meteo's winds by height and averages them over a leg
+* `src/map.ts`: the Leaflet map; `src/main.ts`: the controls and dialogs
+
+Each has its tests next to it (`*.test.ts`).
 
 ```sh
 pnpm install
@@ -54,6 +58,7 @@ This project uses the following libraries:
 * Bootstrap for styling
 * GeographicLib for geodesic calculations
 * Leaflet for the map functionality
+* [Open-Meteo](https://open-meteo.com/) for forecast winds (CC BY 4.0)
 
 ## Authors
 [moverperfect](https://github.com/moverperfect)

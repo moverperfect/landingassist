@@ -33,6 +33,9 @@ pnpm exec playwright install chromium   # once
 pnpm test:e2e
 ```
 
+## Analytics
+[Cloudflare Web Analytics](https://www.cloudflare.com/web-analytics/) counts page views. It sets no cookies and doesn't track visitors across sites.
+
 ## Hosting
 The built `dist/` is served by a Cloudflare Worker (`wrangler.jsonc`) at `landingassist.moverperfect.com`. Cloudflare Workers Builds deploys `main` on every merge and builds a preview for each pull request; `wrangler deploy` runs `pnpm build` first.
 

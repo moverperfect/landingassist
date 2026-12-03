@@ -2,9 +2,15 @@
   "$schema": "https://unpkg.com/wrangler@4/config-schema.json",
   "name": "landingassist",
   "compatibility_date": "2026-12-01",
-  "assets": {
-    "directory": "./public"
+  // Workers Builds runs `wrangler deploy`, which runs this build first
+  "build": {
+    "command": "pnpm build"
   },
+  "assets": {
+    "directory": "./dist"
+  },
+  // Lets Workers Builds publish a preview of each pull request (`wrangler preview`)
+  "previews": {},
   "routes": [
     { "pattern": "landingassist.moverperfect.com", "custom_domain": true }
   ]

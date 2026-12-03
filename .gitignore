@@ -1,2 +1,4 @@
 megalinter-reports/
 .wrangler/
+node_modules/
+dist/

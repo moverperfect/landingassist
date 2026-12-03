@@ -17,16 +17,25 @@ Landing Assist is a site that helps beginner skydivers to land accurately. This 
 * Displays landing pattern on a map with Bing Aerial imagery
 * Calculates and displays the crab angle
 
-## Hosting
-The site is static files in `public/`, served by a Cloudflare Worker (`wrangler.jsonc`) at `landingassist.moverperfect.com`. Cloudflare Workers Builds deploys `main` on every merge and builds a preview for each pull request.
+## Development
+TypeScript, built with Vite, tested with Vitest. The landing pattern maths lives in `src/pattern.ts`, with its tests in `src/pattern.test.ts`; `src/main.ts` draws the map and reads the form.
 
-To run it locally: `npx wrangler dev`.
+```sh
+pnpm install
+pnpm dev     # http://localhost:5173
+pnpm test
+pnpm build   # into dist/
+```
+
+## Hosting
+The built `dist/` is served by a Cloudflare Worker (`wrangler.jsonc`) at `landingassist.moverperfect.com`. Cloudflare Workers Builds deploys `main` on every merge and builds a preview for each pull request; `wrangler deploy` runs `pnpm build` first.
 
 ## GitHub Actions
 This project uses the following GitHub Actions:
 
 * Dependabot is fully enabled to automatically check for and update dependencies
 * MegaLinter lints every push and pull request, and is the required check for merging into main
+* CI typechecks, tests and builds every push to main and every pull request
 
 ## License
 This project is licensed under the GNU General Public License v3.0.

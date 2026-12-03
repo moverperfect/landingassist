@@ -1,0 +1,31 @@
+{
+  "name": "landingassist",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "packageManager": "pnpm@10.33.0",
+  "license": "GPL-3.0-or-later",
+  "scripts": {
+    "dev": "vite --host 0.0.0.0",
+    "build": "tsc --noEmit && vite build",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "bootstrap": "5.3.8",
+    "geographiclib-geodesic": "2.2.0",
+    "leaflet": "1.9.4"
+  },
+  "devDependencies": {
+    "@types/leaflet": "1.9.23",
+    "typescript": "~5.9.3",
+    "vite": "~8.3.8",
+    "vitest": "~5.1.2",
+    "wrangler": "4.170.0"
+  },
+  "pnpm": {
+    "overrides": {
+      "ws@>=8 <8.23.0": "^8.23.0"
+    }
+  }
+}

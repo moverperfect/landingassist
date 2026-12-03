@@ -2,3 +2,5 @@ megalinter-reports/
 .wrangler/
 node_modules/
 dist/
+playwright-report/
+test-results/

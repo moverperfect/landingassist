@@ -22,13 +22,15 @@ TypeScript, built with Vite, tested with Vitest:
 * `src/forecast.ts`: reads Open-Meteo's winds by height and averages them over a leg
 * `src/map.ts`: the Leaflet map; `src/main.ts`: the controls and dialogs
 
-Each has its tests next to it (`*.test.ts`).
+Each has its tests next to it (`*.test.ts`). Browser tests in `e2e/` drive the built page in a phone-sized Chromium with Playwright, answering Open-Meteo with made-up figures.
 
 ```sh
 pnpm install
 pnpm dev     # http://localhost:5173
 pnpm test
 pnpm build   # into dist/
+pnpm exec playwright install chromium   # once
+pnpm test:e2e
 ```
 
 ## Hosting
@@ -39,7 +41,7 @@ This project uses the following GitHub Actions:
 
 * Dependabot is fully enabled to automatically check for and update dependencies
 * MegaLinter lints every push and pull request, and is the required check for merging into main
-* CI typechecks, tests and builds every push to main and every pull request
+* CI typechecks, runs the unit and browser tests and builds, on every push to main and every pull request
 
 ## License
 This project is licensed under the GNU General Public License v3.0.

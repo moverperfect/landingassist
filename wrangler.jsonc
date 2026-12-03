@@ -9,6 +9,8 @@
   "assets": {
     "directory": "./dist"
   },
+  // Lets Workers Builds publish a preview of each pull request (`wrangler preview`)
+  "previews": {},
   "routes": [
     { "pattern": "landingassist.moverperfect.com", "custom_domain": true }
   ]

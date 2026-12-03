@@ -11,6 +11,10 @@
   },
   // Lets Workers Builds publish a preview of each pull request (`wrangler preview`)
   "previews": {},
+  // Each preview gets its own <name>-landingassist.<subdomain>.workers.dev link (noindexed);
+  // production stays only on the custom domain below
+  "preview_urls": true,
+  "workers_dev": false,
   "routes": [
     { "pattern": "landingassist.moverperfect.com", "custom_domain": true }
   ]

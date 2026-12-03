@@ -54,12 +54,16 @@ export function heldForecast (respond: (route: Route) => Promise<void> = answer)
 }
 
 /**
- * Answers Open-Meteo requests with `handler` (the fixture by default), and map tiles with a
- * blank tile, so tests never reach either service. Returns a count of the forecast requests.
+ * Answers Open-Meteo requests with `handler` (the fixture by default), map tiles with a blank
+ * tile and the analytics beacon with an empty script, so tests never reach those services.
+ * Returns a count of the forecast requests.
  */
 export async function stubForecast (page: Page, handler?: (route: Route, request: number) => Promise<void>): Promise<() => number> {
   await page.route(/tiles\.virtualearth\.net/, async route => {
     await route.fulfill({ status: 200, contentType: 'image/png', body: tile })
+  })
+  await page.route('https://static.cloudflareinsights.com/**', async route => {
+    await route.fulfill({ status: 200, contentType: 'text/javascript', body: '' })
   })
   let requests = 0
   await page.route('https://api.open-meteo.com/**', async route => {

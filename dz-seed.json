@@ -1,0 +1,674 @@
+[
+  {
+    "name": "Beccles",
+    "value": "beccles",
+    "type": "civilian",
+    "operator": "UK Parachuting (UK Parachute Services Ltd), listed as \"Beccles Skydivers\"",
+    "website": "https://ukparachuting.co.uk/",
+    "airfield": {
+      "lat": 52.435371,
+      "lng": 1.618681,
+      "source": "OSM node 1042032862 \"Beccles Airfield\" (aerodrome node, no polygon)"
+    },
+    "operating": true,
+    "target": {
+      "lat": 52.434953,
+      "lng": 1.617994
+    },
+    "original": {
+      "lat": 52.434953,
+      "lng": 1.617994,
+      "source": "guess from imagery (medium confidence)"
+    },
+    "status": "guess",
+    "notes": "Mown diamond-shaped patch in the big grass area between the runway and the hangars, right beside the blue-roofed buildings on the south side."
+  },
+  {
+    "name": "Cark",
+    "value": "cark",
+    "type": "civilian",
+    "operator": "Skydive Northwest (North West Parachute Centre)",
+    "website": "https://skydivenorthwest.co.uk/",
+    "airfield": {
+      "lat": 54.164494,
+      "lng": -2.961032,
+      "source": "OSM node 2175005100 \"Cark\" (aerodrome node, no polygon)"
+    },
+    "operating": true,
+    "target": {
+      "lat": 54.163288,
+      "lng": -2.961717
+    },
+    "original": {
+      "lat": 54.163288,
+      "lng": -2.961717,
+      "source": "guess from imagery (low confidence)"
+    },
+    "status": "guess",
+    "notes": "Open mown grass south of the 06/24 runway with a small white target-style cross in J12, opposite the Skydive North West clubhouse and hangar at I10; the strip between the clubhouse and the runway (J10) is the main alternative."
+  },
+  {
+    "name": "Chatteris",
+    "value": "chatteris",
+    "type": "civilian",
+    "operator": "Skydive Chatteris Club Ltd, with North London Skydiving Centre Ltd (UK Skydiving)",
+    "website": "https://skydivechatteris.co.uk/",
+    "airfield": {
+      "lat": 52.487666,
+      "lng": 0.089245,
+      "source": "OSM way 137835353 \"Chatteris\" (aeroway=aerodrome), polygon centroid"
+    },
+    "operating": true,
+    "target": {
+      "lat": 52.486413,
+      "lng": 0.091302
+    },
+    "original": {
+      "lat": 52.486413,
+      "lng": 0.091302,
+      "source": "guess from imagery (medium confidence)"
+    },
+    "status": "guess",
+    "notes": "Striped, closely mown lawn directly north-west of the main hangar and clubhouse, between them and the north-south grass runway."
+  },
+  {
+    "name": "Cockerham",
+    "value": "cockerham",
+    "type": "civilian",
+    "operator": "Black Knights Parachute Club Ltd (Black Knights Skydiving Centre)",
+    "website": "https://bkpc.co.uk/",
+    "airfield": {
+      "lat": 53.965734,
+      "lng": -2.830974,
+      "source": "OSM way 179721657 \"Cockerham Dropzone\" (aeroway=aerodrome), polygon centroid"
+    },
+    "operating": true,
+    "target": {
+      "lat": 53.962225,
+      "lng": -2.833234
+    },
+    "original": {
+      "lat": 53.962225,
+      "lng": -2.833234,
+      "source": "OSM way 179720888 \"Parachute Jump Landing Field\" (landuse=recreation_ground, sport=parajumping), polygon centroid. Mapped by an OSM contributor, not confirmed by the DZ."
+    },
+    "status": "sourced",
+    "notes": "Published/mapped landing area."
+  },
+  {
+    "name": "Dunkeswell",
+    "value": "dunkeswell",
+    "type": "civilian",
+    "operator": "Skydive South West Ltd",
+    "website": "https://www.skydivesouthwest.com/",
+    "airfield": {
+      "lat": 50.861613,
+      "lng": -3.236543,
+      "source": "OSM way 35221746 \"Dunkeswell Aerodrome\", polygon centroid"
+    },
+    "operating": true,
+    "target": {
+      "lat": 50.862907,
+      "lng": -3.23586
+    },
+    "original": {
+      "lat": 50.862907,
+      "lng": -3.23586,
+      "source": "guess from imagery (medium confidence)"
+    },
+    "status": "guess",
+    "notes": "A sandy pea-gravel-coloured circle in K9 with a worn footpath to it, on open grass west of the north-south strip and about 100 m from the north-west hangars; a fainter grassed-over circle in N8, east of the strip, is the alternative."
+  },
+  {
+    "name": "Grindale",
+    "value": "grindale",
+    "type": "civilian",
+    "operator": "Skydive GB Parachute Club Ltd",
+    "website": "https://skydivegb.com/",
+    "airfield": {
+      "lat": 54.120713,
+      "lng": -0.236403,
+      "source": "OSM node 6231004333 \"Bridlington Airstrip\" (aeroway=airstrip; no aeroway=aerodrome mapped)"
+    },
+    "operating": true,
+    "target": {
+      "lat": 54.119508,
+      "lng": -0.238459
+    },
+    "original": {
+      "lat": 54.119508,
+      "lng": -0.238459,
+      "source": "guess from imagery (high confidence)"
+    },
+    "status": "guess",
+    "notes": "An accuracy target pad is visible at the edge of the grass strip, about 100 m east of the farm buildings and clubhouse (the DZ hosted an accuracy meet in June 2026)."
+  },
+  {
+    "name": "Hibaldstow",
+    "value": "hibaldstow",
+    "type": "civilian",
+    "operator": "Skydive Hibaldstow (Swallow Group)",
+    "website": "https://www.skydiving.co.uk/",
+    "airfield": {
+      "lat": 53.49784,
+      "lng": -0.519678,
+      "source": "OSM node 4798009160 \"Hibaldstow Airfield\" (aerodrome node, no polygon)"
+    },
+    "operating": true,
+    "target": {
+      "lat": 53.500696,
+      "lng": -0.521743
+    },
+    "original": {
+      "lat": 53.500696,
+      "lng": -0.521743,
+      "source": "guess from imagery (medium confidence)"
+    },
+    "status": "guess",
+    "notes": "Triangle of mown grass between the runway's north end and the rapeseed field, across from the green-roofed clubhouse; matches reviewers' 'odd triangle' landing area and a forum-posted experienced landing area coordinate (53.5003, -0.5219)."
+  },
+  {
+    "name": "Hinton",
+    "value": "hinton",
+    "type": "civilian",
+    "operator": "Hinton Skydiving Centre (Skydive Hinton)",
+    "website": "https://skydive.co.uk/",
+    "airfield": {
+      "lat": 52.028603,
+      "lng": -1.206834,
+      "source": "OSM way 39953654 \"Hinton-in-the-Hedges Airfield\", polygon centroid"
+    },
+    "operating": true,
+    "target": {
+      "lat": 52.028190850099,
+      "lng": -1.206420618686608
+    },
+    "original": {
+      "lat": 52.028190850099,
+      "lng": -1.206420618686608,
+      "source": "Existing Landing Assist point, checked rather than independently published. Overlaid on OSM geometry, it falls inside the \"parachute landing area (bounded in red)\" in AAIB Bulletin 12/2025, Figure 1 (layout as of 25 May 2024). That puts it in the grass triangle SE of runway 06/24, 133 m from the hard runway and about 100 m from the grass 06 strip."
+    },
+    "status": "sourced",
+    "notes": "Published/mapped landing area."
+  },
+  {
+    "name": "Langar",
+    "value": "langar",
+    "type": "civilian",
+    "operator": "Skydive Langar",
+    "website": "https://www.skydivelangar.co.uk/",
+    "airfield": {
+      "lat": 52.891806,
+      "lng": -0.900748,
+      "source": "OSM way 96758795 \"Langar Airfield\" (aeroway=aerodrome), polygon centroid"
+    },
+    "operating": true,
+    "target": {
+      "lat": 52.8906,
+      "lng": -0.905659
+    },
+    "original": {
+      "lat": 52.8906,
+      "lng": -0.905659,
+      "source": "Existing Landing Assist point, checked rather than independently published. It is inside OSM landuse=grass way 230320487, about 105 m NNE of the \"Skydive Langar\" control-tower building (OSM way 230318236). The Skydive Langar DZ brief video (YouTube t7azvybch1g, linked from skydivelangar.co.uk/dz-info/dzbrief/) says \"the main landing area is the mown area near to drop zone control\"."
+    },
+    "status": "sourced",
+    "notes": "Published/mapped landing area."
+  },
+  {
+    "name": "Movenis",
+    "value": "movenis",
+    "type": "civilian",
+    "operator": "Skydive Ireland (formerly Wild Geese Skydive Centre)",
+    "website": "https://www.skydiveireland.com/",
+    "airfield": {
+      "lat": 54.988203,
+      "lng": -6.644024,
+      "source": "OSM way 485521763 \"Wild Geese Skydiving Centre\" (alt_name Movenis Airfield, aeroway=aerodrome), polygon centroid"
+    },
+    "operating": true,
+    "target": {
+      "lat": 54.987021,
+      "lng": -6.643338
+    },
+    "original": {
+      "lat": 54.987021,
+      "lng": -6.643338,
+      "source": "guess from imagery (low confidence)"
+    },
+    "status": "guess",
+    "notes": "The whole airfield is freshly cut with no visible target; picked the open grass triangle between the white hangar at J12/K12 and the runway, on the hangar side, with the larger area north of the runway (J10/K10) as the alternative."
+  },
+  {
+    "name": "Perranporth",
+    "value": "perranporth",
+    "type": "civilian",
+    "operator": "Cornish Parachute Club (Skydive Cornwall)",
+    "website": "https://www.cornishparachuteclub.co.uk/",
+    "airfield": {
+      "lat": 50.331258,
+      "lng": -5.178358,
+      "source": "OSM node 418987312 \"Perranporth Airfield\" (aerodrome node, no polygon)"
+    },
+    "operating": true,
+    "target": {
+      "lat": 50.32819,
+      "lng": -5.179045
+    },
+    "original": {
+      "lat": 50.32819,
+      "lng": -5.179045,
+      "source": "guess from imagery (low confidence)"
+    },
+    "status": "guess",
+    "notes": "Close-mown rectangle south of the east-west runway beside the green-roofed hangar that Wikidata gives as the Cornish Parachute Centre location; no target or pea pit is visible."
+  },
+  {
+    "name": "Shotton",
+    "value": "shotton",
+    "type": "civilian",
+    "operator": "Sky-High Skydiving (Peterlee Parachute Centre)",
+    "website": "https://skyhighskydiving.co.uk/",
+    "airfield": {
+      "lat": 54.766095,
+      "lng": -1.383058,
+      "source": "OSM way 113117547 \"Peterlee (Shotton) Airfield\", polygon centroid"
+    },
+    "operating": true,
+    "target": {
+      "lat": 54.765703,
+      "lng": -1.386487
+    },
+    "original": {
+      "lat": 54.765703,
+      "lng": -1.386487,
+      "source": "guess from imagery (medium confidence)"
+    },
+    "status": "guess",
+    "notes": "Large open grass area south of the runway, right beside the hangars, clubhouse and car park, with worn patches consistent with landing traffic."
+  },
+  {
+    "name": "Sibson",
+    "value": "sibson",
+    "type": "civilian",
+    "operator": "UK Parachuting (UK Parachute Services Ltd), listed as \"Sibson Skydivers\"",
+    "website": "https://ukparachuting.co.uk/",
+    "airfield": {
+      "lat": 52.556027,
+      "lng": -0.387991,
+      "source": "OSM way 210753305 \"Sibson Aerodrome\", polygon centroid"
+    },
+    "operating": true,
+    "target": {
+      "lat": 52.555612,
+      "lng": -0.387311
+    },
+    "original": {
+      "lat": 52.555612,
+      "lng": -0.387311,
+      "source": "guess from imagery (medium confidence)"
+    },
+    "status": "guess",
+    "notes": "Open mown field inside the perimeter track immediately east of the clubhouse and hangar, with a windsock and a dark target-like circle in its middle."
+  },
+  {
+    "name": "St Andrews (Fife Airport)",
+    "value": "st-andrews",
+    "type": "civilian",
+    "operator": "Skydive St Andrews Ltd",
+    "website": "https://skydivestandrews.co.uk/",
+    "airfield": {
+      "lat": 56.183334,
+      "lng": -3.220124,
+      "source": "OSM way 95937542 \"Fife Airport\", polygon centroid"
+    },
+    "operating": true,
+    "target": {
+      "lat": 56.181418,
+      "lng": -3.226311
+    },
+    "original": {
+      "lat": 56.181418,
+      "lng": -3.226311,
+      "source": "guess from imagery (low confidence)"
+    },
+    "status": "guess",
+    "notes": "Large mown green triangle beside the south-west hangars at G14/H14 (where a jump-booking site pins Skydive St Andrews), clear of the runway beyond its 06 threshold; the strip south of the runway in H13/I13 is the alternative."
+  },
+  {
+    "name": "Strathallan",
+    "value": "strathallan",
+    "type": "civilian",
+    "operator": "Skydive Strathallan (members' club)",
+    "website": "https://skydivestrathallan.co.uk/",
+    "airfield": {
+      "lat": 56.32531,
+      "lng": -3.7493,
+      "source": "OSM node 4401166892 \"Strathallan Airfield\" (aerodrome node, no polygon)"
+    },
+    "operating": true,
+    "target": {
+      "lat": 56.325687,
+      "lng": -3.748612
+    },
+    "original": {
+      "lat": 56.325687,
+      "lng": -3.748612,
+      "source": "guess from imagery (high confidence)"
+    },
+    "status": "guess",
+    "notes": "A clear pea-gravel circle in K10 on mown grass right beside the hangar at J10/K10, north of the east-west grass strip."
+  },
+  {
+    "name": "Tilstock",
+    "value": "tilstock",
+    "type": "civilian",
+    "operator": "Skydive Tilstock Freefall Club",
+    "website": "https://skydivetilstock.co.uk/",
+    "airfield": {
+      "lat": 52.932923,
+      "lng": -2.64772,
+      "source": "OSM node 1042032729 \"Tilstock Airfield\" (aerodrome node, no polygon)"
+    },
+    "operating": true,
+    "target": {
+      "lat": 52.927546,
+      "lng": -2.645667
+    },
+    "original": {
+      "lat": 52.927546,
+      "lng": -2.645667,
+      "source": "guess from imagery (medium confidence)"
+    },
+    "status": "guess",
+    "notes": "Large freshly mown light-green field south of the remaining runway, next to the small white building and parked aircraft at J17 by the A41 entrance (the club's directions pin); the rest of the old airfield is now a solar farm."
+  },
+  {
+    "name": "Headcorn",
+    "value": "headcorn",
+    "type": "tandem-only",
+    "operator": "GoSkydive Ltd (Skydive Headcorn)",
+    "website": "https://www.goskydive.com/locations/kent",
+    "airfield": {
+      "lat": 51.156348,
+      "lng": 0.641911,
+      "source": "OSM node 413881123 \"Lashenden (Headcorn) Airfield\" (aerodrome node, no polygon)"
+    },
+    "operating": true,
+    "target": {
+      "lat": 51.156779,
+      "lng": 0.652206
+    },
+    "original": {
+      "lat": 51.156779,
+      "lng": 0.652206,
+      "source": "guess from imagery (medium confidence)"
+    },
+    "status": "guess",
+    "notes": "Large grass field north of the east end of runway 10/28 and east of the hedge, matching the UK AIP's 'Parachute Drop Zone is 300 m northeast of Runway 28 threshold', with a small blue circular pad and a faint target ring in its south-west part."
+  },
+  {
+    "name": "Old Sarum",
+    "value": "old-sarum",
+    "type": "tandem-only",
+    "operator": "GoSkydive Ltd (GoSkydive Salisbury)",
+    "website": "https://www.goskydive.com/locations/salisbury",
+    "airfield": {
+      "lat": 51.099094,
+      "lng": -1.783511,
+      "source": "OSM way 28164172 \"Old Sarum Airfield\", polygon centroid"
+    },
+    "operating": true,
+    "target": {
+      "lat": 51.098658,
+      "lng": -1.784205
+    },
+    "original": {
+      "lat": 51.098658,
+      "lng": -1.784205,
+      "source": "guess from imagery (medium confidence)"
+    },
+    "status": "guess",
+    "notes": "Open grass airfield directly in front of the north-side hangars (GoSkydive's address is Hangar 3), with a faint circle marked on the grass by the buildings at I10/J10; the AIP parachute-site centre falls in this cell too."
+  },
+  {
+    "name": "Sandown",
+    "value": "sandown",
+    "type": "tandem-only",
+    "operator": "Skydive Sandown",
+    "website": "https://skydivesandown.com/",
+    "airfield": {
+      "lat": 50.65263,
+      "lng": -1.182507,
+      "source": "OSM way 123078006 \"Sandown Airfield\", polygon centroid"
+    },
+    "operating": true,
+    "target": {
+      "lat": 50.654807,
+      "lng": -1.180451
+    },
+    "original": {
+      "lat": 50.654807,
+      "lng": -1.180451,
+      "source": "guess from imagery (low confidence)"
+    },
+    "status": "guess",
+    "notes": "Mown grass north-west of the grass runway, just north-east of the hangar complex on the airfield's north-west side; no pea pit or target visible and the skydive website gives no landing area, so it could also be near the clubhouse buildings at the south-west end (I14/J15)."
+  },
+  {
+    "name": "Swansea",
+    "value": "swansea",
+    "type": "tandem-only",
+    "operator": "GoSkydive Ltd (GoSkydive Swansea, formerly Skydive Swansea)",
+    "website": "https://www.goskydive.com/locations/swansea",
+    "airfield": {
+      "lat": 51.603372,
+      "lng": -4.06844,
+      "source": "OSM way 121071003 \"Swansea Airport\", polygon centroid"
+    },
+    "operating": true,
+    "target": {
+      "lat": 51.60124,
+      "lng": -4.070499
+    },
+    "original": {
+      "lat": 51.60124,
+      "lng": -4.070499,
+      "source": "guess from imagery (low confidence)"
+    },
+    "status": "guess",
+    "notes": "Largest open grass near the terminal and big hangar: a triangle between runway 04/22, runway 10/28 and the apron taxiway, in view of the terminal caf\u00e9; no pea pit visible, and the grass by the hangar under the OSM cross (K11) is actually a gravel car park."
+  },
+  {
+    "name": "Keevil",
+    "value": "keevil",
+    "type": "military",
+    "operator": "MOD (RAF Brize Norton satellite; military freefall and supply drops)",
+    "website": null,
+    "airfield": {
+      "lat": 51.313124,
+      "lng": -2.112188,
+      "source": "OSM way 87605874 \"Keevil Airfield\", polygon centroid"
+    },
+    "operating": true,
+    "target": {
+      "lat": 51.313554,
+      "lng": -2.111499
+    },
+    "original": {
+      "lat": 51.313554,
+      "lng": -2.111499,
+      "source": "guess from imagery (low confidence)"
+    },
+    "status": "guess",
+    "notes": "Centre of the big unobstructed grass triangle between the three runways of this disused military airfield, near the AIP parachute-site centre (L9); no target or buildings mark a DZ, and gliders operate from the north-east corner."
+  },
+  {
+    "name": "Netheravon",
+    "value": "netheravon",
+    "type": "military",
+    "operator": "Army Parachute Association (APA); also Army Adventure Training Air Wing and the Joint Service Parachute Centre",
+    "website": "https://www.netheravon.com/",
+    "airfield": {
+      "lat": 51.246597,
+      "lng": -1.758937,
+      "source": "OSM way 1293626784 \"Netheravon Airfield\", polygon centroid"
+    },
+    "operating": true,
+    "target": {
+      "lat": 51.244443,
+      "lng": -1.759615
+    },
+    "original": {
+      "lat": 51.244443,
+      "lng": -1.759615,
+      "source": "guess from imagery (medium confidence)"
+    },
+    "status": "guess",
+    "notes": "Open grass in front of (south-east of) the main APA Type A hangar at I12/J12 and the car park, with a white tetrahedron-like triangle in K12 and a faint circle in I13; a pale gravel patch in C19 near the AIP parachute-site centre is the alternative."
+  },
+  {
+    "name": "Weston-on-the-Green",
+    "value": "weston-on-the-green",
+    "type": "military",
+    "operator": "RAF Sport Parachute Association (RAFSPA); RAF Airborne Delivery Wing (Brize Norton) training DZ",
+    "website": "http://www.rafspa.org.uk/",
+    "airfield": {
+      "lat": 51.878892,
+      "lng": -1.220539,
+      "source": "OSM way 99990459 \"RAF Weston on the Green\", polygon centroid"
+    },
+    "operating": true,
+    "target": {
+      "lat": 51.878465,
+      "lng": -1.219847
+    },
+    "original": {
+      "lat": 51.878465,
+      "lng": -1.219847,
+      "source": "guess from imagery (high confidence)"
+    },
+    "status": "guess",
+    "notes": "A distinct pale pea-gravel circle in K11 in the middle of the open grass airfield, about 450 m east of the RAFSPA hangar at E10."
+  },
+  {
+    "name": "Errol",
+    "value": "errol",
+    "type": "civilian",
+    "operator": "Paragon Skydiving Club (closed)",
+    "website": null,
+    "airfield": {
+      "lat": 56.405,
+      "lng": -3.18194,
+      "source": "No OSM aerodrome; UK AIP ENR 5.5 (AIRAC 26 Nov 2026) parachute-site centre 562418N 0031055W (DMS to 1 arc-second)"
+    },
+    "operating": false,
+    "target": {
+      "lat": 56.405,
+      "lng": -3.18194
+    },
+    "original": {
+      "lat": 56.405,
+      "lng": -3.18194,
+      "source": "airfield reference point"
+    },
+    "status": "airfield",
+    "notes": "[Operating: False] Operating: False. Closed. Listed only to explain why it is excluded."
+  },
+  {
+    "name": "Killykergan",
+    "value": "killykergan",
+    "type": "civilian",
+    "operator": "Skydive Ireland (secondary site; same AIP phone number as Movenis)",
+    "website": "https://www.skydiveireland.com/",
+    "airfield": {
+      "lat": 55.0175,
+      "lng": -6.66417,
+      "source": "No OSM aerodrome; UK AIP ENR 5.5 (AIRAC 26 Nov 2026) parachute-site centre 550103N 0063951W (DMS to 1 arc-second)"
+    },
+    "operating": "unknown",
+    "target": {
+      "lat": 55.016324,
+      "lng": -6.663487
+    },
+    "original": {
+      "lat": 55.016324,
+      "lng": -6.663487,
+      "source": "guess from imagery (low confidence)"
+    },
+    "status": "guess",
+    "notes": "[Operating: unknown] No airstrip or buildings visible, only farmland; picked the largest open hedge-free pasture field at the AIP parachute-site centre, south-east of the red cross."
+  },
+  {
+    "name": "Llanbedr",
+    "value": "llanbedr",
+    "type": "tandem-only",
+    "operator": "Skydiving Snowdonia (Skydiving Wales)",
+    "website": null,
+    "airfield": {
+      "lat": 52.80906,
+      "lng": -4.125465,
+      "source": "OSM way 273873117 \"Llanbedr Airfield\", polygon centroid"
+    },
+    "operating": false,
+    "target": {
+      "lat": 52.80906,
+      "lng": -4.125465
+    },
+    "original": {
+      "lat": 52.80906,
+      "lng": -4.125465,
+      "source": "airfield reference point"
+    },
+    "status": "airfield",
+    "notes": "[Operating: False] Operating: False. Probably closed; recheck before 2027."
+  },
+  {
+    "name": "Boscombe Down",
+    "value": "boscombe-down",
+    "type": "military",
+    "operator": "MOD / QinetiQ (operator \"Various\" in AIP)",
+    "website": null,
+    "airfield": {
+      "lat": 51.156098,
+      "lng": -1.745761,
+      "source": "OSM way 121206744 \"MoD Boscombe Down\", polygon centroid"
+    },
+    "operating": "unknown",
+    "target": {
+      "lat": 51.151355,
+      "lng": -1.75056
+    },
+    "original": {
+      "lat": 51.151355,
+      "lng": -1.75056,
+      "source": "guess from imagery (low confidence)"
+    },
+    "status": "guess",
+    "notes": "[Operating: unknown] Largest open grass on the airfield, south-west of the main runway, clear of the hardened shelters, hangars and solar farm; nothing marks a DZ and the AIP centre is given only to the whole minute (about 1 km of uncertainty)."
+  },
+  {
+    "name": "South Cerney",
+    "value": "south-cerney",
+    "type": "military",
+    "operator": "MOD, Duke of Gloucester Barracks (RLC Silver Stars parachute display team)",
+    "website": null,
+    "airfield": {
+      "lat": 51.687728,
+      "lng": -1.919064,
+      "source": "OSM node 7577573449 \"South Cerney\" (aeroway=aerodrome, icao EGCY)"
+    },
+    "operating": "unknown",
+    "target": {
+      "lat": 51.689,
+      "lng": -1.9225
+    },
+    "original": {
+      "lat": 51.689,
+      "lng": -1.9225,
+      "source": "guess from imagery (low confidence)"
+    },
+    "status": "guess",
+    "notes": "[Operating: unknown] Open airfield grass inside the perimeter track nearest the barracks hangars and apron (north-west), between them and the AIP parachute-site centre (H11); the whole interior is scarred with vehicle-track grid patterns and shows no target."
+  }
+]

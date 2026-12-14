@@ -1,15 +1,12 @@
 import 'bootstrap/dist/css/bootstrap.min.css'
 import { createPatternMap } from './map'
 import './style.css'
+import { DROP_ZONES } from './dropZones'
 import { fetchForecast, windBetween, type ForecastHour } from './forecast'
 import { computePattern, LEG_NAMES, LEGS, legHeights, type LatLng, type Leg, type PatternInputs, type PatternResult, type Wind } from './pattern'
 
-interface DropZone { name: string, value: string, coordinates: LatLng }
-
-const dropZones: [DropZone, ...DropZone[]] = [
-  { name: 'Langar', value: 'langar', coordinates: { lat: 52.8906, lng: -0.905659 } },
-  { name: 'Hinton', value: 'hinton', coordinates: { lat: 52.028190850099, lng: -1.206420618686608 } }
-]
+// PROTOTYPE: drop zones from the seed, exported so the picker variants can add "My location"
+export const dropZones: Array<{ name: string, value: string, type?: string, coordinates: LatLng }> = [...DROP_ZONES]
 const legName = (leg: Leg): string => LEG_NAMES[leg].charAt(0).toUpperCase() + LEG_NAMES[leg].slice(1)
 /** Directions are shown 0–359°, whatever was typed. */
 const direction = (degrees: number): string => (((Math.round(degrees) % 360) + 360) % 360).toFixed(0)
@@ -51,7 +48,7 @@ for (const id of [...rememberedSettings, ...sessionSettings]) {
 if (dropZoneSelect.selectedIndex < 0) dropZoneSelect.selectedIndex = 0
 
 function selectedDropZone (): LatLng {
-  return (dropZones.find(dz => dz.value === dropZoneSelect.value) ?? dropZones[0]).coordinates
+  return (dropZones.find(dz => dz.value === dropZoneSelect.value) ?? dropZones[0] ?? { coordinates: { lat: 52.8906, lng: -0.905659 } }).coordinates
 }
 
 const numberValue = (id: string): number => parseFloat(byId<HTMLInputElement>(id).value)
@@ -271,3 +268,6 @@ for (const dialog of [windsDialog, settingsDialog]) {
 
 update()
 void loadForecast()
+
+// PROTOTYPE: drop-zone picker and location variants, switched with ?variant=1|2|3
+void import('./prototype/picker-variants').then(m => { m.mount({ dropZoneSelect, moveTo: (to: LatLng) => { patternMap.moveLanding(to, true) } }) })

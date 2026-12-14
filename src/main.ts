@@ -1,15 +1,12 @@
 import 'bootstrap/dist/css/bootstrap.min.css'
 import { createPatternMap } from './map'
 import './style.css'
+import { DEFAULT_DROP_ZONE, DROP_ZONES, type DropZone } from './dropZones'
 import { fetchForecast, windBetween, type ForecastHour } from './forecast'
+import { forecastPosition, nearestDropZone, NEAR_KM, sortByDistance } from './location'
 import { computePattern, LEG_NAMES, LEGS, legHeights, type LatLng, type Leg, type PatternInputs, type PatternResult, type Wind } from './pattern'
+import { createPicker } from './picker'
 
-interface DropZone { name: string, value: string, coordinates: LatLng }
-
-const dropZones: [DropZone, ...DropZone[]] = [
-  { name: 'Langar', value: 'langar', coordinates: { lat: 52.8906, lng: -0.905659 } },
-  { name: 'Hinton', value: 'hinton', coordinates: { lat: 52.028190850099, lng: -1.206420618686608 } }
-]
 const legName = (leg: Leg): string => LEG_NAMES[leg].charAt(0).toUpperCase() + LEG_NAMES[leg].slice(1)
 /** Directions are shown 0–359°, whatever was typed. */
 const direction = (degrees: number): string => (((Math.round(degrees) % 360) + 360) % 360).toFixed(0)
@@ -20,16 +17,24 @@ function byId<T extends HTMLElement> (id: string): T {
   return element as T
 }
 
+// Storage can throw (blocked site data); the page must still work without it
+function load (key: string): string | null {
+  try { return localStorage.getItem(key) } catch { return null }
+}
+function store (key: string, value: string | null): void {
+  try {
+    if (value === null) localStorage.removeItem(key)
+    else localStorage.setItem(key, value)
+  } catch {}
+}
+
 // ── Settings, remembered between visits (pattern hand and style only for the session) ──
-const rememberedSettings = ['location-dropdown', 'canopy-speed', 'glide-ratio', 'downwind-height', 'base-height', 'final-height']
+const rememberedSettings = ['canopy-speed', 'glide-ratio', 'downwind-height', 'base-height', 'final-height']
 const sessionSettings = ['right-hand-pattern', 'straight-flight']
 
-const dropZoneSelect = byId<HTMLSelectElement>('location-dropdown')
-for (const dz of dropZones) dropZoneSelect.add(new Option(dz.name, dz.value))
-
 for (const id of [...rememberedSettings, ...sessionSettings]) {
-  const field = byId<HTMLInputElement | HTMLSelectElement>(id)
-  const isCheckbox = field instanceof HTMLInputElement && field.type === 'checkbox'
+  const field = byId<HTMLInputElement>(id)
+  const isCheckbox = field.type === 'checkbox'
   const storage = (): Storage => (rememberedSettings.includes(id) ? localStorage : sessionStorage)
   // The old page took canopy speed in any unit; it's mph now, so don't reuse the old value
   const key = id === 'canopy-speed' ? 'canopy-speed-mph' : id
@@ -43,15 +48,42 @@ for (const id of [...rememberedSettings, ...sessionSettings]) {
   } catch {}
   field.addEventListener('change', () => {
     try {
-      storage().setItem(key, isCheckbox && field instanceof HTMLInputElement ? String(field.checked) : field.value)
+      storage().setItem(key, isCheckbox ? String(field.checked) : field.value)
     } catch {}
   })
 }
-// A saved drop zone that has since been removed falls back to the first one
-if (dropZoneSelect.selectedIndex < 0) dropZoneSelect.selectedIndex = 0
+// ── Where we're planning: a listed drop zone, or "my location" ─────────────────────
+const MY_LOCATION = 'my-location'
+function defaultZone (): DropZone {
+  const zone = DROP_ZONES.find(z => z.value === DEFAULT_DROP_ZONE) ?? DROP_ZONES[0]
+  if (zone === undefined) throw new Error('No drop zones are listed')
+  return zone
+}
+const firstZone = defaultZone()
+// The last drop zone used; one that has since been removed falls back to the default
+const savedZone = load('location-dropdown')
+let placeValue = DROP_ZONES.some(zone => zone.value === savedZone) && savedZone !== null ? savedZone : firstZone.value
+let myPosition: LatLng | undefined
+let lastLocated: LatLng | undefined
 
-function selectedDropZone (): LatLng {
-  return (dropZones.find(dz => dz.value === dropZoneSelect.value) ?? dropZones[0]).coordinates
+interface Place { name: string, landing: LatLng, forecastAt: LatLng, approximate: boolean, remembered: boolean }
+
+/** Landing points tapped on the map, remembered per drop zone on this device. */
+const landingKey = (value: string): string => `landing-point:${value}`
+function rememberedLanding (value: string): LatLng | undefined {
+  try {
+    const point = JSON.parse(load(landingKey(value)) ?? 'null') as Partial<LatLng> | null
+    return typeof point?.lat === 'number' && typeof point.lng === 'number' ? { lat: point.lat, lng: point.lng } : undefined
+  } catch { return undefined }
+}
+
+function currentPlace (): Place {
+  if (placeValue === MY_LOCATION && myPosition !== undefined) {
+    return { name: '📍 My location', landing: myPosition, forecastAt: forecastPosition(myPosition), approximate: false, remembered: false }
+  }
+  const zone = DROP_ZONES.find(z => z.value === placeValue) ?? firstZone
+  const remembered = rememberedLanding(zone.value)
+  return { name: zone.name, landing: remembered ?? zone.coordinates, forecastAt: zone.coordinates, approximate: zone.approximate === true, remembered: remembered !== undefined }
 }
 
 const numberValue = (id: string): number => parseFloat(byId<HTMLInputElement>(id).value)
@@ -131,7 +163,7 @@ async function loadForecast (): Promise<void> {
   forecastTime.textContent = 'loading…'
   update()
   try {
-    forecastHours = await fetchForecast(selectedDropZone(), request.signal)
+    forecastHours = await fetchForecast(currentPlace().forecastAt, request.signal)
     if (forecastHours.length === 0) throw new Error('The forecast had no winds in it.')
     hourSlider.max = String(forecastHours.length - 1)
     hourSlider.value = '0'
@@ -160,7 +192,7 @@ async function loadForecast (): Promise<void> {
 }
 
 // ── Drawing ────────────────────────────────────────────────────────────────────────
-const patternMap = createPatternMap(byId('map'), selectedDropZone())
+const patternMap = createPatternMap(byId('map'), currentPlace().landing)
 const warning = byId('pattern-warning')
 const cautions = byId('pattern-cautions')
 
@@ -174,6 +206,23 @@ function windSourceText (): string {
     unavailable: 'The forecast isn\'t available: tap each leg below to enter its wind.'
   }
   return text[windSource]
+}
+
+const dropZoneButton = byId('dz-button')
+const locationStatus = byId('location-status')
+const landingNote = byId('landing-note')
+
+function showLocationStatus (text: string | null): void {
+  locationStatus.textContent = text ?? ''
+  locationStatus.hidden = text === null
+}
+
+function updatePlace (): void {
+  const place = currentPlace()
+  dropZoneButton.textContent = `${place.name} ▾`
+  dropZoneButton.setAttribute('aria-label', `Drop zone: ${place.name}. Change it.`)
+  landingNote.hidden = !place.approximate || place.remembered
+  landingNote.textContent = 'This drop zone\'s landing point is approximate: tap the map on your landing area.'
 }
 
 function update (): void {
@@ -215,12 +264,102 @@ function updateWindsDialog (settings: Settings): void {
   }
 }
 
-// ── Events ─────────────────────────────────────────────────────────────────────────
-patternMap.onTap(update)
+// ── Choosing a drop zone, or using my location ──────────────────────────────────────
+// Each choice bumps this, so a location answer that arrives after another choice is ignored
+let choiceCount = 0
 
-dropZoneSelect.addEventListener('change', () => {
-  patternMap.moveLanding(selectedDropZone(), true)
+function choosePlace (value: string): void {
+  choiceCount += 1
+  placeValue = value
+  if (value !== MY_LOCATION) store('location-dropdown', value)
+  updatePlace()
+  patternMap.moveLanding(currentPlace().landing, true)
   void loadForecast()
+}
+
+function locationError (error: GeolocationPositionError): string {
+  if (error.code === error.PERMISSION_DENIED) return 'Location is turned off for this site: allow it in your browser, or choose a drop zone.'
+  if (error.code === error.TIMEOUT) return 'Finding your location took too long: try again, or choose a drop zone.'
+  return 'Your location isn\'t available right now: try again, or choose a drop zone.'
+}
+
+async function getPosition (): Promise<LatLng> {
+  if (!window.isSecureContext || !('geolocation' in navigator)) {
+    throw new Error('This browser can\'t share your location here: choose a drop zone instead.')
+  }
+  return await new Promise((resolve, reject) => {
+    navigator.geolocation.getCurrentPosition(
+      p => { resolve({ lat: p.coords.latitude, lng: p.coords.longitude }) },
+      error => { reject(new Error(locationError(error))) },
+      { enableHighAccuracy: true, timeout: 15000, maximumAge: 60000 })
+  })
+}
+
+/** Picks the nearest drop zone within NEAR_KM; otherwise plans where you are. */
+async function useMyLocation (): Promise<void> {
+  showLocationStatus('Finding your location…')
+  const asked = ++choiceCount
+  let position: LatLng
+  try {
+    position = await getPosition()
+  } catch (error) {
+    if (asked === choiceCount) showLocationStatus(error instanceof Error ? error.message : String(error))
+    return
+  }
+  // A drop zone was chosen, or location asked for again, while this one was finding the position
+  if (asked !== choiceCount) return
+  lastLocated = position
+  const near = nearestDropZone(position, DROP_ZONES)
+  if (near !== null) {
+    showLocationStatus(`You're at ${near.zone.name} (${near.km.toFixed(1)} km away).`)
+    choosePlace(near.zone.value)
+    return
+  }
+  myPosition = position
+  const nearest = sortByDistance(position, DROP_ZONES)[0]
+  showLocationStatus(`No drop zone within ${NEAR_KM} km${nearest === undefined ? '' : ` (the nearest is ${nearest.zone.name}, ${nearest.km.toFixed(0)} km away)`}: planning where you are.`)
+  choosePlace(MY_LOCATION)
+}
+
+const picker = createPicker({
+  zones: DROP_ZONES,
+  current: () => placeValue,
+  position: () => lastLocated,
+  onChoose: value => {
+    showLocationStatus(null)
+    choosePlace(value)
+  },
+  onLocate: useMyLocation
+})
+dropZoneButton.addEventListener('click', picker.open)
+byId('locate-button').addEventListener('click', () => { void useMyLocation() })
+
+// ── Events ─────────────────────────────────────────────────────────────────────────
+patternMap.onTap(() => {
+  if (placeValue === MY_LOCATION && myPosition !== undefined) {
+    // "My location" is just this visit; a tap far enough away to round differently gets its own forecast
+    const before = forecastPosition(myPosition)
+    myPosition = patternMap.landing()
+    const after = forecastPosition(myPosition)
+    if (before.lat !== after.lat || before.lng !== after.lng) {
+      updatePlace()
+      void loadForecast()
+      return
+    }
+  } else {
+    // Remember where this drop zone's landing area is
+    store(landingKey(placeValue), JSON.stringify(patternMap.landing()))
+  }
+  updatePlace()
+  update()
+})
+
+byId('reset-landing').addEventListener('click', () => {
+  if (placeValue === MY_LOCATION) return
+  store(landingKey(placeValue), null)
+  updatePlace()
+  patternMap.moveLanding(currentPlace().landing, true)
+  update()
 })
 
 hourSlider.addEventListener('input', () => {
@@ -230,7 +369,7 @@ hourSlider.addEventListener('input', () => {
 // Once the slider is let go, bring the new pattern back into view
 hourSlider.addEventListener('change', () => patternMap.fit(lastResult))
 
-for (const id of rememberedSettings.concat(sessionSettings).filter(id => id !== 'location-dropdown')) {
+for (const id of rememberedSettings.concat(sessionSettings)) {
   byId(id).addEventListener('input', () => {
     // Leg heights changed, so the forecast averages over different heights
     if (windSource === 'forecast') useForecast()
@@ -269,5 +408,6 @@ for (const dialog of [windsDialog, settingsDialog]) {
   dialog.addEventListener('click', event => { if (event.target === dialog) dialog.close() })
 }
 
+updatePlace()
 update()
 void loadForecast()

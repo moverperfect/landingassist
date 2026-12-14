@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test'
-import { answer, forecast, heldForecast, isOpen, openPage, readState, setValue } from './helpers'
+import { answer, chooseDropZone, forecast, heldForecast, isOpen, openPage, readState, setValue } from './helpers'
 
 const legs = ['downwind', 'base', 'final'] as const
 
@@ -65,7 +65,7 @@ test.describe('with the forecast', () => {
   test('changing drop zone fetches that drop zone\'s forecast', async ({ page }) => {
     const requests = await openPage(page)
     await expect(page.locator('#forecast-time')).toHaveText(/09:00/)
-    await page.selectOption('#location-dropdown', 'hinton')
+    await chooseDropZone(page, 'Hinton')
     await expect.poll(requests).toBe(2)
     await expect(page.locator('#forecast-time')).toHaveText(/09:00/)
   })
@@ -158,7 +158,7 @@ test.describe('without the forecast', () => {
       await hintonFails.handler(route)
     })
     await expect(page.locator('#forecast-time')).toHaveText(/09:00/)
-    await page.selectOption('#location-dropdown', 'hinton')
+    await chooseDropZone(page, 'Hinton')
     // "Use forecast" while Hinton loads must not bring back Langar's winds
     await page.evaluate(() => document.getElementById('use-forecast')?.click())
     const loading = await readState(page)

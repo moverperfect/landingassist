@@ -14,7 +14,8 @@
 
   <header id="top-panel" class="floating-panel">
     <div class="top-row">
-      <select id="location-dropdown" aria-label="Drop zone"></select>
+      <button id="dz-button" type="button" class="dz-button" aria-haspopup="dialog" aria-label="Drop zone"></button>
+      <button id="locate-button" type="button" class="icon-button" aria-label="Use my location">📍</button>
       <button id="settings-button" type="button" class="icon-button" aria-label="Settings" aria-haspopup="dialog">⚙︎</button>
     </div>
     <div class="forecast-row">
@@ -24,6 +25,8 @@
     </div>
     <input id="forecast-hour" type="range" min="0" max="11" value="0" step="1" disabled />
     <p id="wind-source" class="panel-note"></p>
+    <p id="location-status" class="panel-note" role="status" hidden></p>
+    <p id="landing-note" class="panel-note" hidden></p>
     <p id="pattern-warning" class="alert alert-danger" role="alert" hidden></p>
     <ul id="pattern-cautions" class="alert alert-warning" role="status" hidden></ul>
     <p class="panel-note"><b>Planning aid only.</b> Fly your drop zone's pattern and follow your instructor's briefing.</p>
@@ -71,6 +74,16 @@
     </form>
   </dialog>
 
+  <dialog id="dz-dialog" class="dz-dialog" aria-labelledby="dz-title">
+    <h2 id="dz-title" class="h5">Choose a drop zone</h2>
+    <button id="dz-locate" type="button" class="btn btn-primary w-100">📍 Use my location</button>
+    <input id="dz-search" type="search" placeholder="Search drop zones" aria-label="Search drop zones" />
+    <div id="dz-list"></div>
+    <div class="dialog-buttons">
+      <button id="dz-close" type="button" class="btn btn-outline-secondary">Close</button>
+    </div>
+  </dialog>
+
   <dialog id="settings-dialog" aria-labelledby="settings-title">
     <form method="dialog" novalidate>
       <h2 id="settings-title" class="h5">Settings</h2>
@@ -92,6 +105,8 @@
         <label for="final-height">Final height (ft)</label>
         <input id="final-height" type="number" step="any" inputmode="numeric" value="300" />
       </div>
+      <p class="small">Tap the map to move the landing point; it's remembered for each drop zone on this device.
+        <button id="reset-landing" type="button" class="btn btn-link btn-sm p-0 align-baseline">Reset this drop zone's landing point</button></p>
       <p class="small"><a href="https://open-meteo.com/" target="_blank" rel="noopener">Weather data by Open-Meteo.com</a></p>
       <div class="dialog-buttons">
         <button type="submit" class="btn btn-primary">Done</button>

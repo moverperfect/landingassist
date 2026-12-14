@@ -8,6 +8,8 @@
 Landing Assist is a site that helps beginner skydivers to land accurately. This project provides a simple and interactive way to plan a landing pattern, considering variables such as wind speed, wind direction, and canopy speed. The site is built using HTML, CSS, and JavaScript, and uses the Leaflet library for the map functionality.
 
 ## Features
+* 22 UK drop zones (civilian, tandem and military), searchable; "use my location" picks the nearest within 5 km, or plans where you are
+* Tap the map to set the landing point; it's remembered for each drop zone on your device
 * Live forecast winds for the drop zone from [Open-Meteo](https://open-meteo.com/), averaged over each leg's heights: downwind, base and final
 * An hour slider to see how the pattern changes through the day
 * Tap a leg to see or override its wind; each leg shows its crab angle
@@ -20,7 +22,9 @@ Landing Assist is a site that helps beginner skydivers to land accurately. This 
 TypeScript, built with Vite, tested with Vitest:
 * `src/pattern.ts`: the landing pattern maths, flying each leg in its own wind
 * `src/forecast.ts`: reads Open-Meteo's winds by height and averages them over a leg
-* `src/map.ts`: the Leaflet map; `src/main.ts`: the controls and dialogs
+* `src/dropZones.ts`: the drop zones and their landing areas; approximate ones are best guesses from several years of aerial photos, checked against British Skydiving, OpenStreetMap and the UK AIP
+* `src/location.ts`: nearest drop zone, and rounding a position before it's sent for a forecast
+* `src/map.ts`: the Leaflet map; `src/picker.ts`: the drop-zone sheet; `src/main.ts`: the controls and dialogs
 
 Each has its tests next to it (`*.test.ts`). Browser tests in `e2e/` drive the built page in a phone-sized Chromium with Playwright, answering Open-Meteo with made-up figures.
 

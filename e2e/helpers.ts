@@ -127,3 +127,10 @@ export async function isOpen (page: Page, id: string): Promise<boolean> {
   const open: boolean = await page.evaluate(id => (document.getElementById(id) as HTMLDialogElement).open, id)
   return open
 }
+
+/** Chooses a drop zone from the sheet, as a user would: open it, search, tap the row. */
+export async function chooseDropZone (page: Page, name: string): Promise<void> {
+  await page.click('#dz-button')
+  await page.fill('#dz-search', name)
+  await page.locator('#dz-list .dz-row', { hasText: name }).first().click()
+}

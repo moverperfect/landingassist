@@ -1,15 +1,15 @@
 import { expect, test } from '@playwright/test'
-import { openPage, readState, setValue } from './helpers'
+import { chooseDropZone, openPage, readState, setValue } from './helpers'
 
 test('remembers the drop zone and canopy settings between visits', async ({ page }) => {
   await openPage(page)
   await expect(page.locator('#forecast-time')).toHaveText(/09:00/)
-  await page.selectOption('#location-dropdown', 'hinton')
+  await chooseDropZone(page, 'Hinton')
   await page.tap('#settings-button')
   await page.fill('#canopy-speed', '24')
   await page.locator('#canopy-speed').dispatchEvent('change')
   await page.reload()
-  await expect(page.locator('#location-dropdown')).toHaveValue('hinton')
+  await expect(page.locator('#dz-button')).toHaveText(/Hinton/)
   await expect(page.locator('#canopy-speed')).toHaveValue('24')
 })
 
@@ -27,7 +27,7 @@ test('ignores a canopy speed saved by the old page, which took any unit', async 
 test('falls back to the first drop zone when the saved one no longer exists', async ({ page }) => {
   await page.addInitScript(() => localStorage.setItem('location-dropdown', 'gone'))
   await openPage(page)
-  await expect(page.locator('#location-dropdown')).toHaveValue('langar')
+  await expect(page.locator('#dz-button')).toHaveText(/Langar/)
 })
 
 test('still works when the browser blocks storage', async ({ page }) => {

@@ -16,3 +16,11 @@ updates:
     groups:
       dev-dependencies:
         dependency-type: "development"
+    ignore:
+      # Stay on TypeScript 5.x like the other projects, until the lint
+      # tooling supports the native TypeScript 7 compiler
+      - dependency-name: "typescript"
+        update-types: ["version-update:semver-major"]
+      # Node's types follow the Node version the site builds with (.node-version)
+      - dependency-name: "@types/node"
+        update-types: ["version-update:semver-major"]

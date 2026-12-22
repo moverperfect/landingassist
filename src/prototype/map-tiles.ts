@@ -59,4 +59,7 @@ function show (): void {
 const step = (n: number): void => { select.selectedIndex = (select.selectedIndex + n + select.options.length) % select.options.length; show() }
 select.onchange = show; $('prev').onclick = () => step(-1); $('next').onclick = () => step(1)
 document.querySelectorAll<HTMLButtonElement>('[data-z]').forEach(b => { b.onclick = () => maps[0]!.setZoom(Number(b.dataset.z)) })
+// Panes shrink as others are added, and on rotation: re-measure, then centre
+new ResizeObserver(() => { for (const m of maps) m.invalidateSize({ animate: false }); show() }).observe($('panes'))
+for (const m of maps) m.invalidateSize({ animate: false })
 show()

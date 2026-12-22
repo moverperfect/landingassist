@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>Imagery comparison (prototype)</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <style>
+    html, body { height: 100%; margin: 0; font: 15px system-ui, sans-serif; }
+    body { display: flex; flex-direction: column; }
+    #bar { display: flex; gap: 8px; align-items: center; padding: 8px; flex-wrap: wrap; border-bottom: 1px solid #ccc; }
+    #bar select, #bar button { font-size: 16px; min-height: 40px; }
+    #panes { flex: 1; display: grid; gap: 4px; background: #111; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); grid-auto-rows: 1fr; min-height: 0; }
+    .pane { position: relative; min-height: 0; }
+    .map { position: absolute; inset: 0; background: #cfd8c8; }
+    .label { position: absolute; top: 6px; left: 6px; right: 6px; z-index: 1000; background: rgb(255 255 255 / 92%); border-radius: 8px; padding: 4px 8px; font-size: 13px; pointer-events: none; }
+    .label b { font-size: 15px; } .bad { color: #b02a37; font-weight: bold; }
+    @media (max-width: 700px) { #panes { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <div id="bar"><b>PROTOTYPE</b> <button id="prev">←</button><select id="dz" aria-label="Drop zone"></select><button id="next">→</button>
+    <span>Zoom</span><button data-z="16">16</button><button data-z="17">17</button><button data-z="18">18</button><button data-z="19">19</button><span id="zoom"></span></div>
+  <div id="panes"></div>
+  <script type="module" src="/src/prototype/map-tiles.ts"></script>
+</body>
+</html>

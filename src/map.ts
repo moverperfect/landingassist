@@ -6,7 +6,7 @@ import markerShadow from 'leaflet/dist/images/marker-shadow.png'
 import type { LatLng, PatternResult } from './pattern'
 
 /** Bing Maps aerial tiles, addressed by quadkey and spread over five servers. */
-class BingAerialLayer extends L.TileLayer {
+export class BingAerialLayer extends L.TileLayer {
   getTileUrl (coords: L.Coords): string {
     // Annotated so linters without Leaflet's types installed still see numbers
     const { x, y, z }: { x: number, y: number, z: number } = coords

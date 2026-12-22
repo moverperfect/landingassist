@@ -1,5 +1,5 @@
-import { expect, test } from '@playwright/test'
-import { ESRI_TILES, openPage, readState, stubForecast } from './helpers'
+import { expect, test, type Page } from '@playwright/test'
+import { chooseDropZone, ESRI_TILES, openPage, readState, stubForecast } from './helpers'
 
 test('shows Esri photos with the key and the credit Esri asks for', async ({ page }) => {
   const tileUrls: string[] = []
@@ -38,8 +38,34 @@ test('takes the message away when the photos come back', async ({ page }) => {
   await expect(page.locator('#imagery-note')).toBeVisible()
   down = false
   // Choosing another drop zone asks for new tiles
-  await page.click('#dz-button')
-  await page.locator('#dz-list .dz-row', { hasText: 'Hinton' }).click()
+  await chooseDropZone(page, 'Hinton')
   await expect(page.locator('#imagery-note')).toBeHidden()
   await expect(page.locator('path.leaflet-interactive:not([stroke-dasharray])')).toHaveAttribute('stroke', 'yellow')
 })
+
+for (const [move, go] of [
+  ['to another drop zone', async (page: Page) => { await chooseDropZone(page, 'Hinton') }],
+  // Far enough to empty the screen, but near enough that Leaflet keeps the old tiles off screen
+  ['a screen away', async (page: Page) => {
+    for (let i = 0; i < 2; i++) {
+      await page.mouse.move(370, 600)
+      await page.mouse.down()
+      await page.mouse.move(20, 600, { steps: 8 })
+      await page.waitForTimeout(300)
+      await page.mouse.up()
+    }
+  }]
+] as const) {
+  test(`says so when photos stop loading after moving ${move}`, async ({ page }) => {
+    await stubForecast(page)
+    let down = false
+    await page.route(ESRI_TILES, async route => { await (down ? route.abort() : route.fallback()) })
+    await page.goto('/')
+    await expect(page.locator('#forecast-time')).toHaveText(/09:00/)
+    await expect(page.locator('.leaflet-tile-loaded').first()).toBeAttached()
+    await expect(page.locator('#imagery-note')).toBeHidden()
+    down = true
+    await go(page)
+    await expect(page.locator('#imagery-note')).toBeVisible()
+  })
+}

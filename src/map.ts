@@ -33,31 +33,25 @@ export interface PatternMap {
   onImagery: (handler: (showing: boolean) => void) => void
 }
 
-/** Reports whether any aerial photo is showing at the current zoom, whenever that changes. */
-function watchImagery (tiles: L.TileLayer, changed: (showing: boolean) => void): void {
-  // Loaded tiles by zoom: Leaflet keeps the last zoom's tiles for a moment after zooming
-  const loaded = new Map<number, number>()
-  let zoom = NaN
+/** Reports whether any aerial photo is on screen, whenever that changes. */
+function watchImagery (map: L.Map, tiles: L.TileLayer, changed: (showing: boolean) => void): void {
   let showing = true
-  const report = (): void => {
-    const now = (loaded.get(zoom) ?? 0) > 0
-    if (now === showing) return
+  const check = (): void => {
+    // Leaflet also keeps loaded tiles just off screen, so look at where each one is
+    const view = map.getContainer().getBoundingClientRect()
+    const now = [...map.getContainer().querySelectorAll('.leaflet-tile-loaded')].some(tile => {
+      const { left, right, top, bottom } = tile.getBoundingClientRect()
+      return right > view.left && left < view.right && bottom > view.top && top < view.bottom
+    })
+    // While tiles are still arriving, only good news counts
+    const loading: boolean = tiles.isLoading()
+    if (now === showing || (!now && loading)) return
     showing = now
     changed(now)
   }
-  const count = (z: number, by: number): void => { loaded.set(z, Math.max(0, (loaded.get(z) ?? 0) + by)) }
-  const failed = new Set<string>()
-  const id = ({ x, y, z }: { x: number, y: number, z: number }): string => [z, x, y].join('/')
-  tiles.on('tileloadstart', (e: L.TileEvent) => { zoom = e.coords.z })
-  tiles.on('tileload', (e: L.TileEvent) => {
-    count(e.coords.z, 1)
-    report()
-  })
-  tiles.on('tileerror', (e: L.TileErrorEvent) => { failed.add(id(e.coords)) })
-  // Leaflet announces a failed tile's removal too, but it was never counted
-  tiles.on('tileunload', (e: L.TileEvent) => { if (!failed.delete(id(e.coords))) count(e.coords.z, -1) })
-  // Every tile in view has now either loaded or failed
-  tiles.on('load', report)
+  // Leaflet removes the previous area's tiles after 'load', so check on removal too
+  tiles.on('tileload load tileunload', check)
+  map.on('moveend', check)
 }
 
 export function createPatternMap (container: HTMLElement, start: LatLng): PatternMap {
@@ -72,7 +66,7 @@ export function createPatternMap (container: HTMLElement, start: LatLng): Patter
   const imageryHandlers: Array<(showing: boolean) => void> = []
 
   const tiles = L.tileLayer(ESRI_TILES, { token: ESRI_KEY, attribution: ESRI_CREDIT, maxNativeZoom: ESRI_MAX_ZOOM, maxZoom: ESRI_MAX_ZOOM } as unknown as L.TileLayerOptions)
-  watchImagery(tiles, showing => {
+  watchImagery(map, tiles, showing => {
     // Yellow shows up on photos, but not on the plain background left without them
     for (const line of [pattern, crabLine]) line.setStyle({ color: showing ? 'yellow' : '#222' })
     for (const handler of imageryHandlers) handler(showing)

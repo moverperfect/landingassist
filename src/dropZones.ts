@@ -42,14 +42,14 @@ export const DROP_ZONES: readonly DropZone[] = [
   { name: 'Movenis', value: 'movenis', type: 'civilian', coordinates: { lat: 54.988006, lng: -6.645055 }, approximate: true },
   { name: 'Perranporth', value: 'perranporth', type: 'civilian', coordinates: { lat: 50.328299, lng: -5.179217 }, approximate: true },
   { name: 'Shotton', value: 'shotton', type: 'civilian', coordinates: { lat: 54.765406, lng: -1.386316 }, approximate: true },
-  { name: 'Sibson', value: 'sibson', type: 'civilian', coordinates: { lat: 52.555716, lng: -0.387483 }, approximate: true },
-  { name: 'St Andrews', value: 'st-andrews', type: 'civilian', coordinates: { lat: 56.181514, lng: -3.226483 }, approximate: true },
+  { name: 'Sibson', value: 'sibson', type: 'civilian', coordinates: { lat: 52.556255, lng: -0.388074 }, approximate: true },
+  { name: 'St Andrews', value: 'st-andrews', type: 'civilian', coordinates: { lat: 56.183984, lng: -3.219801 }, approximate: true },
   { name: 'Strathallan', value: 'strathallan', type: 'civilian', coordinates: { lat: 56.325534, lng: -3.748476 } },
-  { name: 'Tilstock', value: 'tilstock', type: 'civilian', coordinates: { lat: 52.927443, lng: -2.645494 }, approximate: true },
-  { name: 'Headcorn', value: 'headcorn', type: 'tandem-only', coordinates: { lat: 51.156672, lng: 0.652034 }, approximate: true },
+  { name: 'Tilstock', value: 'tilstock', type: 'civilian', coordinates: { lat: 52.932231, lng: -2.644809 }, approximate: true },
+  { name: 'Headcorn', value: 'headcorn', type: 'tandem-only', coordinates: { lat: 51.156609, lng: 0.652048 }, approximate: true },
   { name: 'Llanbedr', value: 'llanbedr', type: 'tandem-only', coordinates: { lat: 52.80472, lng: -4.12722 }, approximate: true },
   { name: 'Boscombe Down', value: 'boscombe-down', type: 'military', coordinates: { lat: 51.150816, lng: -1.749702 }, approximate: true },
   { name: 'Netheravon', value: 'netheravon', type: 'military', coordinates: { lat: 51.244325, lng: -1.758982 } },
-  { name: 'South Cerney', value: 'south-cerney', type: 'military', coordinates: { lat: 51.690383, lng: -1.923702 }, approximate: true },
-  { name: 'Weston-on-the-Green', value: 'weston-on-the-green', type: 'military', coordinates: { lat: 51.878677, lng: -1.220191 }, approximate: true }
+  { name: 'South Cerney', value: 'south-cerney', type: 'military', coordinates: { lat: 51.690311, lng: -1.923615 }, approximate: true },
+  { name: 'Weston-on-the-Green', value: 'weston-on-the-green', type: 'military', coordinates: { lat: 51.878641, lng: -1.220176 }, approximate: true }
 ]

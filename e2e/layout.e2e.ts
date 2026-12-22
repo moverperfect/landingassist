@@ -22,6 +22,14 @@ test.describe('on a 390 px phone', () => {
     expect(layout.scrollWidth).toBeLessThanOrEqual(layout.width)
   })
 
+  test('keeps the wind chips clear of the map credit', async ({ page }) => {
+    await openPage(page)
+    const chips = await page.locator('#leg-chips').boundingBox()
+    const credit = await page.locator('.leaflet-control-attribution').boundingBox()
+    const chipsBottom = Number(chips?.y) + Number(chips?.height)
+    expect(chipsBottom).toBeLessThanOrEqual(Number(credit?.y))
+  })
+
   test('has chips at least 44 px tall to tap', async ({ page }) => {
     await openPage(page)
     for (const chip of await page.locator('.leg-chip').all()) {

@@ -1,0 +1,38 @@
+body {
+  margin: 0;
+  font: 17px/1.55 system-ui, sans-serif;
+  color: #222;
+  background: #fff;
+}
+
+main {
+  max-width: 680px;
+  margin: 0 auto;
+  padding: 16px 16px 48px;
+}
+
+h1 {
+  margin: 8px 0;
+  font-size: 28px;
+  line-height: 1.2;
+}
+
+h2 {
+  margin: 32px 0 8px;
+  font-size: 20px;
+}
+
+li {
+  margin-bottom: 8px;
+}
+
+a {
+  color: #0a58ca;
+}
+
+.important {
+  padding: 12px;
+  border-left: 4px solid #b58100;
+  background: #fff3cd;
+  font-weight: 600;
+}

@@ -6,5 +6,5 @@ export default defineConfig(({ mode }) => {
   if (process.env.WORKERS_CI !== undefined && key === '') {
     throw new Error('Set the build variable VITE_ESRI_KEY (Worker > Settings > Build): the map has no aerial photos without it.')
   }
-  return {}
+  return { build: { rollupOptions: { input: ['index.html', 'terms.html'] } } }
 })

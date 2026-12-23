@@ -50,28 +50,28 @@
   </nav>
 
   <dialog id="winds-dialog" aria-labelledby="winds-title">
-    <form method="dialog" novalidate>
+    <form method="dialog" novalidate autocomplete="off">
       <h2 id="winds-title" class="h5">Wind on each leg</h2>
       <table class="table table-sm align-middle text-center">
         <thead>
-          <tr><th scope="col">Leg</th><th scope="col">mph</th><th scope="col">From&nbsp;°</th><th scope="col">Crab</th></tr>
+          <tr><th scope="col">Leg</th><th scope="col"><span class="speed-unit">knots</span></th><th scope="col">From&nbsp;°</th><th scope="col">Crab</th></tr>
         </thead>
         <tbody>
           <tr data-leg="downWind">
             <th scope="row">Downwind <span class="leg-heights"></span></th>
-            <td><input id="wind-downwind-speed" type="number" step="any" inputmode="decimal" min="0" aria-label="Downwind wind speed, mph" /></td>
+            <td><input id="wind-downwind-speed" type="number" step="any" inputmode="decimal" min="0" aria-label="Downwind wind speed, knots" /></td>
             <td><input id="wind-downwind-from" type="number" step="any" inputmode="numeric" aria-label="Downwind wind direction, degrees it blows from" /></td>
             <td class="leg-crab"></td>
           </tr>
           <tr data-leg="base">
             <th scope="row">Base <span class="leg-heights"></span></th>
-            <td><input id="wind-base-speed" type="number" step="any" inputmode="decimal" min="0" aria-label="Base wind speed, mph" /></td>
+            <td><input id="wind-base-speed" type="number" step="any" inputmode="decimal" min="0" aria-label="Base wind speed, knots" /></td>
             <td><input id="wind-base-from" type="number" step="any" inputmode="numeric" aria-label="Base wind direction, degrees it blows from" /></td>
             <td class="leg-crab"></td>
           </tr>
           <tr data-leg="final">
             <th scope="row">Final <span class="leg-heights"></span></th>
-            <td><input id="wind-final-speed" type="number" step="any" inputmode="decimal" min="0" aria-label="Final wind speed, mph" /></td>
+            <td><input id="wind-final-speed" type="number" step="any" inputmode="decimal" min="0" aria-label="Final wind speed, knots" /></td>
             <td><input id="wind-final-from" type="number" step="any" inputmode="numeric" aria-label="Final wind direction, degrees it blows from" /></td>
             <td class="leg-crab"></td>
           </tr>
@@ -96,7 +96,7 @@
   </dialog>
 
   <dialog id="settings-dialog" aria-labelledby="settings-title">
-    <form method="dialog" novalidate>
+    <form method="dialog" novalidate autocomplete="off">
       <h2 id="settings-title" class="h5">Settings</h2>
       <p class="alert alert-warning small"><b>Planning aid only.</b> Always fly your drop zone's landing pattern and follow
         your instructor's briefing. Winds change with height and over time, so check them before every jump.</p>
@@ -104,9 +104,18 @@
       <label class="check"><input id="straight-flight" type="checkbox" /> Straight flight</label>
       <p class="small">With straight flight, each leg's ground track is straight and you crab into the wind, making two
         90° turns. Without it, you face along each leg and the wind drifts you.</p>
+      <div id="speed-units-label">Speed unit</div>
+      <div id="speed-units" class="btn-group w-100 mt-1 mb-2" role="radiogroup" aria-labelledby="speed-units-label">
+        <input id="speed-unit-mph" class="btn-check" type="radio" name="speed-unit" value="mph" />
+        <label class="btn btn-outline-primary" for="speed-unit-mph">mph</label>
+        <input id="speed-unit-knots" class="btn-check" type="radio" name="speed-unit" value="knots" checked />
+        <label class="btn btn-outline-primary" for="speed-unit-knots">knots</label>
+        <input id="speed-unit-kmh" class="btn-check" type="radio" name="speed-unit" value="km/h" />
+        <label class="btn btn-outline-primary" for="speed-unit-kmh">km/h</label>
+      </div>
       <div class="settings-grid">
-        <label for="canopy-speed">Canopy speed (mph)</label>
-        <input id="canopy-speed" type="number" step="any" inputmode="decimal" value="20" />
+        <label for="canopy-speed">Canopy speed (<span class="speed-unit">knots</span>)</label>
+        <input id="canopy-speed" type="number" step="any" inputmode="decimal" />
         <label for="glide-ratio">Glide ratio</label>
         <input id="glide-ratio" type="number" step="any" inputmode="decimal" value="2.5" />
         <label for="downwind-height">Downwind height (ft)</label>

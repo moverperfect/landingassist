@@ -1,4 +1,5 @@
 import { windAt, type ForecastHour } from './forecast'
+import { DEFAULT_SPEED_UNIT, speedText, type SpeedUnit } from './speedUnits'
 
 /** The forecast's lowest wind is 10 m up, which is what "at the ground" means in a forecast. */
 const GROUND_FEET = 33
@@ -26,8 +27,8 @@ export function dayMarks (hours: readonly ForecastHour[]): Array<{ index: number
 }
 
 export interface HourChart {
-  /** Draws a bar for each hour, against the canopy's speed. */
-  draw: (hours: readonly ForecastHour[], topFeet: number, canopySpeed: number) => void
+  /** Draws a bar for each hour, against the canopy's speed in mph; `unit` is what the summary is written in. */
+  draw: (hours: readonly ForecastHour[], topFeet: number, canopySpeed: number, unit: SpeedUnit) => void
   /** Moves the cursor to an hour and describes its wind. */
   select: (index: number) => void
 }
@@ -48,6 +49,7 @@ export function createHourChart (chart: HTMLElement, summary: HTMLElement): Hour
   let winds: HourWind[] = []
   let topFeet = NaN
   let canopySpeed = NaN
+  let speedUnit = DEFAULT_SPEED_UNIT
 
   const bar = (index: number, speed: number, scale: number, part: string): Element => {
     const rect = shape('rect')
@@ -58,9 +60,10 @@ export function createHourChart (chart: HTMLElement, summary: HTMLElement): Hour
   }
 
   return {
-    draw: (hours, feet, canopy) => {
+    draw: (hours, feet, canopy, unit) => {
       topFeet = feet
       canopySpeed = canopy
+      speedUnit = unit
       winds = Number.isFinite(feet) ? hourWinds(hours, feet) : []
       chart.style.setProperty('--hours', String(Math.max(1, hours.length)))
       svg.setAttribute('viewBox', `0 0 ${Math.max(1, hours.length)} ${CHART_HEIGHT}`)
@@ -87,7 +90,7 @@ export function createHourChart (chart: HTMLElement, summary: HTMLElement): Hour
       cursor.style.setProperty('--hour', String(index))
       summary.textContent = wind === undefined
         ? ''
-        : `Ground ${wind.ground.toFixed(0)} mph, ${topFeet} ft ${wind.top.toFixed(0)} mph.${canopySpeed > 0 ? ` Dashed: canopy, ${canopySpeed} mph.` : ''}`
+        : `Ground ${speedText(wind.ground, speedUnit)}, ${topFeet} ft ${speedText(wind.top, speedUnit)}.${canopySpeed > 0 ? ` Dashed: canopy, ${speedText(canopySpeed, speedUnit, 1)}.` : ''}`
     }
   }
 }

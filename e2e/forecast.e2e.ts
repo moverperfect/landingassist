@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test'
-import { answer, chooseDropZone, forecast, heldForecast, isOpen, openPage, readState, setValue } from './helpers'
+import { answer, chooseDropZone, chooseUnit, forecast, heldForecast, isOpen, openPage, readState, setValue } from './helpers'
 
 const legs = ['downwind', 'base', 'final'] as const
 
@@ -9,7 +9,7 @@ test.describe('with the forecast', () => {
     await expect(page.locator('#forecast-time')).toHaveText(/09:00/)
     const state = await readState(page)
     expect(state.points).toBe(4)
-    expect(state.chips).toEqual([expect.stringMatching(/^Downwind \d+ mph \d+°$/), expect.stringMatching(/^Base /), expect.stringMatching(/^Final /)])
+    expect(state.chips).toEqual([expect.stringMatching(/^Downwind \d+ knots \d+°$/), expect.stringMatching(/^Base /), expect.stringMatching(/^Final /)])
     expect(state.note).toMatch(/from the forecast/)
     expect(state.warning).toBeNull()
     expect(state.cautions).toEqual([])
@@ -30,6 +30,8 @@ test.describe('with the forecast', () => {
   test('lets a leg be edited, refuses a final wind at canopy speed, and goes back to the forecast', async ({ page }) => {
     await openPage(page)
     await expect(page.locator('#forecast-time')).toHaveText(/09:00/)
+    // In mph the 20 typed below is exactly the canopy's speed
+    await chooseUnit(page, 'mph')
     await page.tap('.leg-chip[data-leg="final"]')
     expect(await isOpen(page, 'winds-dialog')).toBe(true)
     await expect(page.locator('#wind-final-speed')).toBeFocused()
@@ -56,6 +58,7 @@ test.describe('with the forecast', () => {
     }
     await openPage(page, async route => await answer(route, nearCanopy))
     await expect(page.locator('#forecast-time')).toHaveText(/09:00/)
+    await chooseUnit(page, 'mph')
     expect((await readState(page)).points).toBe(4)
     await setValue(page, 'wind-final-from', '70')
     // 19.6 mph would round to 20 and be refused if the edit re-read the rounded speed
@@ -187,7 +190,7 @@ test.describe('without the forecast', () => {
     held.release()
     await expect(page.locator('#forecast-hour')).toBeEnabled()
     const state = await readState(page)
-    expect(state.chips.every(chip => chip.endsWith('5 mph 90°'))).toBe(true)
+    expect(state.chips.every(chip => chip.endsWith(' 5 knots 90°'))).toBe(true)
     expect(state.note).toMatch(/edited by hand/)
   })
 })

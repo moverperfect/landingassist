@@ -21,7 +21,8 @@ test('ignores a canopy speed saved by the old page, which took any unit', async 
     }
   })
   await openPage(page)
-  await expect(page.locator('#canopy-speed')).toHaveValue('20')
+  // The 20 mph it starts with
+  await expect(page.locator('#canopy-speed')).toHaveValue('17.4')
 })
 
 test('falls back to Langar when the saved drop zone, here Errol, is no longer listed', async ({ page }) => {

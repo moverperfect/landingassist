@@ -30,6 +30,13 @@ export const forecast = {
   }
 }
 
+/** The fixture with the same made-up wind speed, in mph, at every height; `h1` is for its second hour. */
+export function steadyForecast (h0: number, h1 = h0): typeof forecast {
+  const hourly = Object.fromEntries(Object.entries(forecast.hourly).map(([name, values]) =>
+    [name, name.startsWith('wind_speed') ? series(h0, h1, h0) : values]))
+  return { elevation: forecast.elevation, hourly: hourly as unknown as typeof forecast.hourly }
+}
+
 export async function answer (route: Route, body: unknown = forecast): Promise<void> {
   await route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(body) })
 }
@@ -122,6 +129,13 @@ export async function setValue (page: Page, id: string, value: string): Promise<
     input.value = value
     input.dispatchEvent(new Event('input', { bubbles: true }))
   }, { id, value })
+}
+
+/** Chooses a speed unit in Settings, as a user would. */
+export async function chooseUnit (page: Page, unit: 'mph' | 'knots' | 'km/h'): Promise<void> {
+  await page.tap('#settings-button')
+  await page.locator('#speed-units label', { hasText: unit }).tap()
+  await page.click('#settings-dialog button[type=submit]')
 }
 
 /** Whether a dialog is open. */

@@ -7,6 +7,7 @@ import { createHourChart } from './hourChart'
 import { forecastPosition, nearestDropZone, NEAR_KM, sortByDistance } from './location'
 import { computePattern, LEG_NAMES, LEGS, legHeights, type LatLng, type Leg, type PatternInputs, type PatternResult, type Wind } from './pattern'
 import { createPicker } from './picker'
+import { DEFAULT_SPEED_UNIT, isSpeedUnit, speedFigure, speedText, toMph, type SpeedUnit } from './speedUnits'
 
 const legName = (leg: Leg): string => LEG_NAMES[leg].charAt(0).toUpperCase() + LEG_NAMES[leg].slice(1)
 /** Directions are shown 0–359°, whatever was typed. */
@@ -29,19 +30,17 @@ function store (key: string, value: string | null): void {
   } catch {}
 }
 
-// ── Settings, remembered between visits (pattern hand and style only for the session) ──
-const rememberedSettings = ['canopy-speed', 'glide-ratio', 'downwind-height', 'base-height', 'final-height']
+// ── Settings kept as typed, remembered between visits (pattern hand and style only for the session) ──
+const rememberedSettings = ['glide-ratio', 'downwind-height', 'base-height', 'final-height']
 const sessionSettings = ['right-hand-pattern', 'straight-flight']
 
 for (const id of [...rememberedSettings, ...sessionSettings]) {
   const field = byId<HTMLInputElement>(id)
   const isCheckbox = field.type === 'checkbox'
   const storage = (): Storage => (rememberedSettings.includes(id) ? localStorage : sessionStorage)
-  // The old page took canopy speed in any unit; it's mph now, so don't reuse the old value
-  const key = id === 'canopy-speed' ? 'canopy-speed-mph' : id
   // Storage can throw (blocked site data); the page must still work without it
   try {
-    const saved = storage().getItem(key)
+    const saved = storage().getItem(id)
     if (saved !== null && saved !== '') {
       if (isCheckbox) field.checked = saved === 'true'
       else field.value = saved
@@ -49,10 +48,23 @@ for (const id of [...rememberedSettings, ...sessionSettings]) {
   } catch {}
   field.addEventListener('change', () => {
     try {
-      storage().setItem(key, isCheckbox ? String(field.checked) : field.value)
+      storage().setItem(id, isCheckbox ? String(field.checked) : field.value)
     } catch {}
   })
 }
+
+// ── Speeds: held in mph, shown and typed in the chosen unit ─────────────────────────
+const savedUnit = load('speed-unit')
+let speedUnit: SpeedUnit = isSpeedUnit(savedUnit) ? savedUnit : DEFAULT_SPEED_UNIT
+const unitChoices = byId('speed-units')
+const canopyField = byId<HTMLInputElement>('canopy-speed')
+// Always saved in mph. The old page's `canopy-speed` could be in any unit, so it isn't used
+const CANOPY_KEY = 'canopy-speed-mph'
+const savedCanopy = parseFloat(load(CANOPY_KEY) ?? '')
+let canopyMph = Number.isFinite(savedCanopy) ? savedCanopy : 20
+canopyField.addEventListener('input', () => { canopyMph = toMph(parseFloat(canopyField.value), speedUnit) })
+canopyField.addEventListener('change', () => { store(CANOPY_KEY, Number.isFinite(canopyMph) ? String(canopyMph) : null) })
+
 // ── Where we're planning: a listed drop zone, or "my location" ─────────────────────
 const MY_LOCATION = 'my-location'
 function defaultZone (): DropZone {
@@ -93,13 +105,14 @@ const checked = (id: string): boolean => byId<HTMLInputElement>(id).checked
 type Settings = Omit<PatternInputs, 'winds'>
 function readSettings (): Settings {
   return {
-    canopySpeed: numberValue('canopy-speed'),
+    canopySpeed: canopyMph,
     glideRatio: numberValue('glide-ratio'),
     downWindHeight: numberValue('downwind-height'),
     baseHeight: numberValue('base-height'),
     finalHeight: numberValue('final-height'),
     rightHandPattern: checked('right-hand-pattern'),
-    straightFlight: checked('straight-flight')
+    straightFlight: checked('straight-flight'),
+    speedUnit
   }
 }
 
@@ -130,13 +143,22 @@ function hourLabel (hour: ForecastHour): string {
   return `${day} ${hour.time.slice(11, 16)}`
 }
 
-/** Shows the winds in the dialog, rounded; `winds` keeps them at full precision. */
+/** Shows the winds in the dialog, rounded; `winds` keeps them in mph at full precision. */
 function showWindsInDialog (): void {
   for (const leg of LEGS) {
     const { speed, from } = winds[leg]
-    windInput(leg, 'speed').value = Number.isFinite(speed) ? speed.toFixed(0) : ''
+    windInput(leg, 'speed').value = speedFigure(speed, speedUnit)
     windInput(leg, 'from').value = Number.isFinite(from) ? direction(from) : ''
   }
+}
+
+/** Puts the dialogs' labels, canopy speed and winds into the chosen unit; `update` does the rest. */
+function showSpeedUnit (): void {
+  for (const choice of unitChoices.querySelectorAll('input')) choice.checked = choice.value === speedUnit
+  for (const label of document.querySelectorAll('.speed-unit')) label.textContent = speedUnit
+  for (const leg of LEGS) windInput(leg, 'speed').setAttribute('aria-label', `${legName(leg)} wind speed, ${speedUnit}`)
+  canopyField.value = speedFigure(canopyMph, speedUnit, 1)
+  showWindsInDialog()
 }
 
 function clearWinds (): void {
@@ -249,10 +271,10 @@ function update (): void {
     const wind = winds[leg]
     const known = Number.isFinite(wind.speed) && Number.isFinite(wind.from)
     chip.textContent = known
-      ? `${legName(leg)} ${wind.speed.toFixed(0)} mph ${direction(wind.from)}°`
+      ? `${legName(leg)} ${speedText(wind.speed, speedUnit)} ${direction(wind.from)}°`
       : `${legName(leg)} –`
     chip.classList.toggle('too-strong', known && wind.speed >= settings.canopySpeed)
-    chip.setAttribute('aria-label', `${legName(leg)} wind: ${known ? `${wind.speed.toFixed(0)} mph from ${direction(wind.from)} degrees` : 'not set'}. Change it.`)
+    chip.setAttribute('aria-label', `${legName(leg)} wind: ${known ? `${speedText(wind.speed, speedUnit)} from ${direction(wind.from)} degrees` : 'not set'}. Change it.`)
   }
   updateWindsDialog(settings)
 }
@@ -261,7 +283,7 @@ function updateHourPicker (settings: Settings): void {
   // Keep its place while a forecast loads, so the panel doesn't jump
   hourPicker.hidden = forecastHours.length === 0 && windSource !== 'loading'
   for (const [button] of hourSteps) button.disabled = hourSlider.disabled
-  hourChart.draw(forecastHours, settings.downWindHeight, settings.canopySpeed)
+  hourChart.draw(forecastHours, settings.downWindHeight, settings.canopySpeed, settings.speedUnit)
   hourChart.select(Number(hourSlider.value))
   hourSlider.setAttribute('aria-valuetext', `${forecastTime.textContent ?? ''}. ${hourWind.textContent ?? ''}`)
 }
@@ -393,7 +415,7 @@ for (const [button, step] of hourSteps) {
 // Once the slider is let go, bring the new pattern back into view
 hourSlider.addEventListener('change', () => patternMap.fit(lastResult))
 
-for (const id of rememberedSettings.concat(sessionSettings)) {
+for (const id of ['canopy-speed', ...rememberedSettings, ...sessionSettings]) {
   byId(id).addEventListener('input', () => {
     // Leg heights changed, so the forecast averages over different heights
     if (windSource === 'forecast') useForecast()
@@ -405,12 +427,22 @@ for (const leg of LEGS) {
   for (const part of ['speed', 'from'] as const) {
     windInput(leg, part).addEventListener('input', () => {
       // Only the field typed in changes, so the other keeps its full forecast precision
-      winds = { ...winds, [leg]: { ...winds[leg], [part]: parseFloat(windInput(leg, part).value) } }
+      const typed = parseFloat(windInput(leg, part).value)
+      winds = { ...winds, [leg]: { ...winds[leg], [part]: part === 'speed' ? toMph(typed, speedUnit) : typed } }
       windSource = 'edited'
       update()
     })
   }
 }
+
+unitChoices.addEventListener('change', event => {
+  const chosen = (event.target as HTMLInputElement).value
+  if (!isSpeedUnit(chosen)) return
+  speedUnit = chosen
+  store('speed-unit', speedUnit)
+  showSpeedUnit()
+  update()
+})
 
 byId('use-forecast').addEventListener('click', () => {
   useForecast()
@@ -433,5 +465,6 @@ for (const dialog of [windsDialog, settingsDialog]) {
 }
 
 updatePlace()
+showSpeedUnit()
 update()
 void loadForecast()

@@ -3,6 +3,7 @@ import { createPatternMap } from './map'
 import './style.css'
 import { DEFAULT_DROP_ZONE, DROP_ZONES, type DropZone } from './dropZones'
 import { fetchForecast, windBetween, type ForecastHour } from './forecast'
+import { createHourChart } from './hourChart'
 import { forecastPosition, nearestDropZone, NEAR_KM, sortByDistance } from './location'
 import { computePattern, LEG_NAMES, LEGS, legHeights, type LatLng, type Leg, type PatternInputs, type PatternResult, type Wind } from './pattern'
 import { createPicker } from './picker'
@@ -114,6 +115,10 @@ const windsEdited = (): boolean => windSource === 'edited'
 
 const hourSlider = byId<HTMLInputElement>('forecast-hour')
 const forecastTime = byId<HTMLOutputElement>('forecast-time')
+const hourPicker = byId('hour-picker')
+const hourWind = byId('hour-wind')
+const hourChart = createHourChart(byId('hour-chart'), hourWind)
+const hourSteps: Array<[HTMLButtonElement, number]> = [[byId<HTMLButtonElement>('hour-earlier'), -1], [byId<HTMLButtonElement>('hour-later'), 1]]
 const windSourceNote = byId('wind-source')
 const windsDialog = byId<HTMLDialogElement>('winds-dialog')
 // Ids are lowercase for the HTML linter: wind-downwind-speed, wind-base-from, …
@@ -146,7 +151,6 @@ function useForecast (): void {
   winds = { downWind: windBetween(hour, ...heights.downWind), base: windBetween(hour, ...heights.base), final: windBetween(hour, ...heights.final) }
   windSource = 'forecast'
   forecastTime.textContent = hourLabel(hour)
-  hourSlider.setAttribute('aria-valuetext', hourLabel(hour))
   showWindsInDialog()
 }
 
@@ -231,6 +235,7 @@ function update (): void {
   lastResult = result
   patternMap.draw(result)
   windSourceNote.textContent = windSourceText()
+  updateHourPicker(settings)
   // While loading, or until every leg has a wind typed in, there's nothing to warn about yet
   const missingWind = LEGS.some(leg => !Number.isFinite(winds[leg].speed) || !Number.isFinite(winds[leg].from))
   const waiting = windSource === 'loading' || (forecastHours.length === 0 && missingWind)
@@ -250,6 +255,15 @@ function update (): void {
     chip.setAttribute('aria-label', `${legName(leg)} wind: ${known ? `${wind.speed.toFixed(0)} mph from ${direction(wind.from)} degrees` : 'not set'}. Change it.`)
   }
   updateWindsDialog(settings)
+}
+
+function updateHourPicker (settings: Settings): void {
+  // Keep its place while a forecast loads, so the panel doesn't jump
+  hourPicker.hidden = forecastHours.length === 0 && windSource !== 'loading'
+  for (const [button] of hourSteps) button.disabled = hourSlider.disabled
+  hourChart.draw(forecastHours, settings.downWindHeight, settings.canopySpeed)
+  hourChart.select(Number(hourSlider.value))
+  hourSlider.setAttribute('aria-valuetext', `${forecastTime.textContent ?? ''}. ${hourWind.textContent ?? ''}`)
 }
 
 function updateWindsDialog (settings: Settings): void {
@@ -368,6 +382,14 @@ hourSlider.addEventListener('input', () => {
   useForecast()
   update()
 })
+for (const [button, step] of hourSteps) {
+  button.addEventListener('click', () => {
+    // The slider keeps the value within the forecast
+    hourSlider.value = String(Number(hourSlider.value) + step)
+    hourSlider.dispatchEvent(new Event('input'))
+    hourSlider.dispatchEvent(new Event('change'))
+  })
+}
 // Once the slider is let go, bring the new pattern back into view
 hourSlider.addEventListener('change', () => patternMap.fit(lastResult))
 

@@ -136,3 +136,15 @@ export async function chooseDropZone (page: Page, name: string): Promise<void> {
   await page.fill('#dz-search', name)
   await page.locator('#dz-list .dz-row', { hasText: name }).first().click()
 }
+
+/**
+ * A made-up 48-hour forecast from 10:00 on Wednesday 2 December 2026, crossing two midnights.
+ * Winds are light, except 30 mph at every height for the first 12 hours.
+ */
+export function twoDayForecast (): typeof forecast {
+  const hours = Array.from({ length: 48 }, (_, i) => i)
+  const hourly = Object.fromEntries(Object.entries(forecast.hourly).map(([name, values]) => [name, name === 'time'
+    ? hours.map(i => new Date(Date.UTC(2026, 11, 2, 10 + i)).toISOString().slice(0, 16))
+    : hours.map(i => name.startsWith('wind_speed') ? (i < 12 ? 30 : 8) : Number(values[0]))]))
+  return { elevation: forecast.elevation, hourly: hourly as unknown as typeof forecast.hourly }
+}

@@ -46,12 +46,12 @@ test('steps an hour at a time, and stops at both ends', async ({ page }) => {
 test('marks hours as fast as the canopy, and follows the canopy speed', async ({ page }) => {
   await openTwoDays(page)
   await expect(page.locator('.wind-top.too-strong')).toHaveCount(12)
-  await expect(page.locator('#hour-wind')).toHaveText('Ground 30 mph, 1000 ft 30 mph. Dashed: canopy, 20 mph.')
+  await expect(page.locator('#hour-wind')).toHaveText('Ground 26 knots, 1000 ft 26 knots. Dashed: canopy, 17.4 knots.')
   await setValue(page, 'canopy-speed', '35')
   await expect(page.locator('.wind-top.too-strong')).toHaveCount(0)
   await setValue(page, 'canopy-speed', '')
   await expect(page.locator('.canopy-line')).toHaveCount(0)
-  await expect(page.locator('#forecast-hour')).toHaveAttribute('aria-valuetext', 'Wed 10:00. Ground 30 mph, 1000 ft 30 mph.')
+  await expect(page.locator('#forecast-hour')).toHaveAttribute('aria-valuetext', 'Wed 10:00. Ground 26 knots, 1000 ft 26 knots.')
 })
 
 test('goes away when there is no forecast', async ({ page }) => {

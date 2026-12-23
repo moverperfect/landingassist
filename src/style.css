@@ -323,6 +323,12 @@ dialog input[type="number"] {
   border-radius: 6px;
 }
 
+/* Room for "knots" as a heading on the smallest phones */
+#winds-dialog th,
+#winds-dialog td {
+  padding-inline: 2px;
+}
+
 .leg-heights {
   display: block;
   font-size: 12px;
@@ -357,4 +363,10 @@ dialog input[type="number"] {
 
 .dialog-buttons .btn {
   min-height: 44px;
+}
+
+#speed-units .btn {
+  /* Equal thirds, 44px tall to tap */
+  flex: 1 1 0;
+  line-height: 30px;
 }

@@ -1,4 +1,5 @@
 import { Geodesic } from 'geographiclib-geodesic'
+import { speedText, type SpeedUnit } from './speedUnits'
 
 export interface LatLng {
   lat: number
@@ -28,6 +29,8 @@ export interface PatternInputs {
   rightHandPattern: boolean
   /** Fly each leg's ground track straight, crabbing into the wind, instead of facing along the leg. */
   straightFlight: boolean
+  /** The unit to write speeds in; the speeds here stay in mph. */
+  speedUnit: SpeedUnit
 }
 
 export interface Pattern {
@@ -149,7 +152,7 @@ export function computePattern (landing: LatLng, inputs: PatternInputs): Pattern
   const warning = getInputWarning(inputs)
   if (warning !== null) return { ok: false, warning }
 
-  const { winds, canopySpeed, rightHandPattern } = inputs
+  const { winds, canopySpeed, rightHandPattern, speedUnit } = inputs
   // Land into the wind on final; base turns off to the left (+1) or right (-1) of downwind
   const landingHeading = winds.final.from
   const side = rightHandPattern ? -1 : 1
@@ -167,7 +170,7 @@ export function computePattern (landing: LatLng, inputs: PatternInputs): Pattern
 
   const cautions = LEGS
     .filter(leg => leg !== 'final' && winds[leg].speed >= canopySpeed)
-    .map(leg => `The wind on ${LEG_NAMES[leg]} (${winds[leg].speed.toFixed(0)} mph) is as fast as your ` +
+    .map(leg => `The wind on ${LEG_NAMES[leg]} (${speedText(winds[leg].speed, speedUnit)}) is as fast as your ` +
       'canopy or faster: you couldn\'t fly back upwind from there.')
 
   return {

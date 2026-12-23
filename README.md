@@ -16,6 +16,7 @@ Landing Assist is a site that helps beginner skydivers to land accurately. This 
 * Refuses to plan a leg the canopy can't fly (no headway, or in straight flight a crosswind it can't crab against), and cautions when a higher leg's wind is as fast as the canopy
 * Left-hand or right-hand pattern, straight flight (crabbing) or facing along each leg
 * Settings for canopy speed, glide ratio, and downwind, base and final heights
+* Speeds in knots, mph or km/h; switching converts what's already entered
 * Phone first: a full-screen aerial map with the controls floating over it
 
 ## Development
@@ -25,6 +26,7 @@ TypeScript, built with Vite, tested with Vitest:
 * `src/dropZones.ts`: the drop zones and their landing areas; approximate ones are best guesses from several years of aerial photos, checked against British Skydiving, OpenStreetMap and the UK AIP
 * `src/location.ts`: nearest drop zone, and rounding a position before it's sent for a forecast
 * `src/hourChart.ts`: the wind drawn behind the hour slider
+* `src/speedUnits.ts`: speeds in the chosen unit; the rest of the code holds them in mph
 * `src/map.ts`: the Leaflet map; `src/picker.ts`: the drop-zone sheet; `src/main.ts`: the controls and dialogs
 
 Each has its tests next to it (`*.test.ts`). Browser tests in `e2e/` drive the built page in a phone-sized Chromium with Playwright, answering Open-Meteo with made-up figures.

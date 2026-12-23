@@ -17,7 +17,8 @@ const inputs: PatternInputs = {
   baseHeight: 600,
   finalHeight: 300,
   rightHandPattern: false,
-  straightFlight: true
+  straightFlight: true,
+  speedUnit: 'mph'
 }
 
 function pattern (overrides: Partial<PatternInputs> = {}): Pattern {
@@ -212,6 +213,13 @@ describe('computePattern with a different wind on each leg', () => {
   it('draws the pattern but cautions when an upper leg\'s wind is as fast as the canopy', () => {
     const r = pattern({ winds: winds({ downWind: { speed: 24, from: 60 } }) })
     expect(r.cautions).toEqual([expect.stringMatching(/downwind.*24 mph/i)])
+  })
+
+  it.each([['mph', '24 mph'], ['knots', '21 knots'], ['km/h', '39 km/h']] as const)('words that caution in %s without moving the pattern', (speedUnit, text: string) => {
+    const windy = winds({ downWind: { speed: 24, from: 60 } })
+    const r = pattern({ winds: windy, speedUnit })
+    expect(r.cautions).toEqual([expect.stringContaining(`downwind (${text})`)])
+    expect(r.points).toEqual(pattern({ winds: windy }).points)
   })
 
   it('refuses a leg flown into a headwind as fast as the canopy, even facing along it', () => {

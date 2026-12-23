@@ -160,7 +160,8 @@ body {
 }
 
 #leg-chips {
-  bottom: max(28px, env(safe-area-inset-bottom));
+  /* Clear of the map credit, which takes two lines on a phone */
+  bottom: max(40px, env(safe-area-inset-bottom));
   display: flex;
   gap: 6px;
 }

@@ -34,6 +34,8 @@ export async function answer (route: Route, body: unknown = forecast): Promise<v
   await route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(body) })
 }
 
+export const ESRI_TILES = 'https://ibasemaps-api.arcgis.com/**'
+
 // A 1×1 grey PNG, served for every map tile
 const tile = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAAAAAA6fptVAAAACklEQVR4nGO4BwAA2wDam5wNaAAAAABJRU5ErkJggg==', 'base64')
 
@@ -59,7 +61,7 @@ export function heldForecast (respond: (route: Route) => Promise<void> = answer)
  * Returns a count of the forecast requests.
  */
 export async function stubForecast (page: Page, handler?: (route: Route, request: number) => Promise<void>): Promise<() => number> {
-  await page.route(/tiles\.virtualearth\.net/, async route => {
+  await page.route(ESRI_TILES, async route => {
     await route.fulfill({ status: 200, contentType: 'image/png', body: tile })
   })
   await page.route('https://static.cloudflareinsights.com/**', async route => {

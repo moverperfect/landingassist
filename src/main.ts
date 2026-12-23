@@ -334,6 +334,8 @@ const picker = createPicker({
 dropZoneButton.addEventListener('click', picker.open)
 byId('locate-button').addEventListener('click', () => { void useMyLocation() })
 
+patternMap.onImagery(showing => { byId('imagery-note').hidden = showing })
+
 // ── Events ─────────────────────────────────────────────────────────────────────────
 patternMap.onTap(() => {
   if (placeValue === MY_LOCATION && myPosition !== undefined) {

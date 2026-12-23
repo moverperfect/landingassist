@@ -37,6 +37,13 @@ pnpm exec playwright install chromium   # once
 pnpm test:e2e
 ```
 
+## Aerial photos
+Esri World Imagery, from [ArcGIS Location Platform](https://location.arcgis.com): 2 million tiles a month free, then it stops until the next month. It needs an API key with the basemaps privilege, given to the build as `VITE_ESRI_KEY`:
+* on Cloudflare, a build variable (Worker > Settings > Build); the build fails without it
+* locally, a line in `.env`, which git ignores; without it the map has a plain background
+
+Keys last at most a year. If the photos stop, the pattern is still drawn on a plain background, with a message. A fork needs its own key.
+
 ## Analytics
 [Cloudflare Web Analytics](https://www.cloudflare.com/web-analytics/) counts page views. It sets no cookies and doesn't track visitors across sites.
 
@@ -67,6 +74,7 @@ This project uses the following libraries:
 * Bootstrap for styling
 * GeographicLib for geodesic calculations
 * Leaflet for the map functionality
+* [Esri World Imagery](https://www.arcgis.com/home/item.html?id=10df2279f9684e4a9f6a7f08febac2a9) for the aerial photos
 * [Open-Meteo](https://open-meteo.com/) for forecast winds (CC BY 4.0)
 
 ## Authors

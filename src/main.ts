@@ -166,6 +166,8 @@ async function loadForecast (): Promise<void> {
     forecastHours = await fetchForecast(currentPlace().forecastAt, request.signal)
     if (forecastHours.length === 0) throw new Error('The forecast had no winds in it.')
     hourSlider.max = String(forecastHours.length - 1)
+    // PROTOTYPE hook
+    document.dispatchEvent(new CustomEvent('prototype-hours', { detail: forecastHours }))
     hourSlider.value = '0'
     hourSlider.disabled = false
     // Winds typed in while the forecast loaded win over it
@@ -413,3 +415,6 @@ for (const dialog of [windsDialog, settingsDialog]) {
 updatePlace()
 update()
 void loadForecast()
+
+// PROTOTYPE, never merge: ?variant=1|2|3
+void import('./prototype/hours')

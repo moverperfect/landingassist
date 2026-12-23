@@ -18,7 +18,7 @@ const HEIGHT_LEVELS = [10, 80, 120, 180] as const
 // Roughly 300 m, 500 m and 750 m above sea level: above the height levels, enough for a 1000 ft pattern
 const PRESSURE_LEVELS = [975, 950, 925] as const
 
-export function forecastUrl (at: LatLng, hours = 12): string {
+export function forecastUrl (at: LatLng, hours = 48): string {
   const hourly = [
     ...HEIGHT_LEVELS.flatMap(m => [`wind_speed_${m}m`, `wind_direction_${m}m`]),
     ...PRESSURE_LEVELS.flatMap(p => [`wind_speed_${p}hPa`, `wind_direction_${p}hPa`, `geopotential_height_${p}hPa`])

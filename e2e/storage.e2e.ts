@@ -24,8 +24,8 @@ test('ignores a canopy speed saved by the old page, which took any unit', async 
   await expect(page.locator('#canopy-speed')).toHaveValue('20')
 })
 
-test('falls back to the first drop zone when the saved one no longer exists', async ({ page }) => {
-  await page.addInitScript(() => localStorage.setItem('location-dropdown', 'gone'))
+test('falls back to Langar when the saved drop zone, here Errol, is no longer listed', async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('location-dropdown', 'errol'))
   await openPage(page)
   await expect(page.locator('#dz-button')).toHaveText(/Langar/)
 })

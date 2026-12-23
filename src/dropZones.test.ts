@@ -30,7 +30,6 @@ describe('the drop-zone list', () => {
   })
 
   it('has no drop zone listed twice under different names (none within 1 km of another)', () => {
-    // Killykergan and Movenis are 3.3 km apart: two sites of one operator, so both are listed
     for (const [i, a] of DROP_ZONES.entries()) {
       for (const b of DROP_ZONES.slice(i + 1)) {
         expect(distanceKm(a.coordinates, b.coordinates), `${a.name}–${b.name}`).toBeGreaterThan(1)

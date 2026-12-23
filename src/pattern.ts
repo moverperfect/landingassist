@@ -1,4 +1,5 @@
 import { Geodesic } from 'geographiclib-geodesic'
+import { wholeSpeed } from './prototype/unit' // PROTOTYPE
 
 export interface LatLng {
   lat: number
@@ -167,7 +168,7 @@ export function computePattern (landing: LatLng, inputs: PatternInputs): Pattern
 
   const cautions = LEGS
     .filter(leg => leg !== 'final' && winds[leg].speed >= canopySpeed)
-    .map(leg => `The wind on ${LEG_NAMES[leg]} (${winds[leg].speed.toFixed(0)} mph) is as fast as your ` +
+    .map(leg => `The wind on ${LEG_NAMES[leg]} (${wholeSpeed(winds[leg].speed)}) is as fast as your ` +
       'canopy or faster: you couldn\'t fly back upwind from there.')
 
   return {

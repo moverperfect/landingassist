@@ -1,4 +1,5 @@
 import { windAt, type ForecastHour } from './forecast'
+import { canopyFigure, currentUnit, wholeSpeed } from './prototype/unit' // PROTOTYPE
 
 /** The forecast's lowest wind is 10 m up, which is what "at the ground" means in a forecast. */
 const GROUND_FEET = 33
@@ -87,7 +88,7 @@ export function createHourChart (chart: HTMLElement, summary: HTMLElement): Hour
       cursor.style.setProperty('--hour', String(index))
       summary.textContent = wind === undefined
         ? ''
-        : `Ground ${wind.ground.toFixed(0)} mph, ${topFeet} ft ${wind.top.toFixed(0)} mph.${canopySpeed > 0 ? ` Dashed: canopy, ${canopySpeed} mph.` : ''}`
+        : `Ground ${wholeSpeed(wind.ground)}, ${topFeet} ft ${wholeSpeed(wind.top)}.${canopySpeed > 0 ? ` Dashed: canopy, ${canopyFigure(canopySpeed)} ${currentUnit()}.` : ''}`
     }
   }
 }

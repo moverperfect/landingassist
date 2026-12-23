@@ -7,6 +7,7 @@ import { createHourChart } from './hourChart'
 import { forecastPosition, nearestDropZone, NEAR_KM, sortByDistance } from './location'
 import { computePattern, LEG_NAMES, LEGS, legHeights, type LatLng, type Leg, type PatternInputs, type PatternResult, type Wind } from './pattern'
 import { createPicker } from './picker'
+import { canopyFigure, currentUnit, fromMph, onUnit, toMph, wholeSpeed } from './prototype/unit' // PROTOTYPE
 
 const legName = (leg: Leg): string => LEG_NAMES[leg].charAt(0).toUpperCase() + LEG_NAMES[leg].slice(1)
 /** Directions are shown 0–359°, whatever was typed. */
@@ -49,10 +50,14 @@ for (const id of [...rememberedSettings, ...sessionSettings]) {
   } catch {}
   field.addEventListener('change', () => {
     try {
-      storage().setItem(key, isCheckbox ? String(field.checked) : field.value)
+      storage().setItem(key, isCheckbox ? String(field.checked) : id === 'canopy-speed' ? String(canopyMph) : field.value)
     } catch {}
   })
 }
+// PROTOTYPE: canopy speed is held in mph, whatever unit is showing
+const canopyField = byId<HTMLInputElement>('canopy-speed')
+let canopyMph = parseFloat(canopyField.value)
+canopyField.addEventListener('input', () => { canopyMph = toMph(parseFloat(canopyField.value)) })
 // ── Where we're planning: a listed drop zone, or "my location" ─────────────────────
 const MY_LOCATION = 'my-location'
 function defaultZone (): DropZone {
@@ -93,7 +98,7 @@ const checked = (id: string): boolean => byId<HTMLInputElement>(id).checked
 type Settings = Omit<PatternInputs, 'winds'>
 function readSettings (): Settings {
   return {
-    canopySpeed: numberValue('canopy-speed'),
+    canopySpeed: canopyMph,
     glideRatio: numberValue('glide-ratio'),
     downWindHeight: numberValue('downwind-height'),
     baseHeight: numberValue('base-height'),
@@ -134,7 +139,7 @@ function hourLabel (hour: ForecastHour): string {
 function showWindsInDialog (): void {
   for (const leg of LEGS) {
     const { speed, from } = winds[leg]
-    windInput(leg, 'speed').value = Number.isFinite(speed) ? speed.toFixed(0) : ''
+    windInput(leg, 'speed').value = Number.isFinite(speed) ? fromMph(speed).toFixed(0) : ''
     windInput(leg, 'from').value = Number.isFinite(from) ? direction(from) : ''
   }
 }
@@ -249,10 +254,10 @@ function update (): void {
     const wind = winds[leg]
     const known = Number.isFinite(wind.speed) && Number.isFinite(wind.from)
     chip.textContent = known
-      ? `${legName(leg)} ${wind.speed.toFixed(0)} mph ${direction(wind.from)}°`
+      ? `${legName(leg)} ${wholeSpeed(wind.speed)} ${direction(wind.from)}°`
       : `${legName(leg)} –`
     chip.classList.toggle('too-strong', known && wind.speed >= settings.canopySpeed)
-    chip.setAttribute('aria-label', `${legName(leg)} wind: ${known ? `${wind.speed.toFixed(0)} mph from ${direction(wind.from)} degrees` : 'not set'}. Change it.`)
+    chip.setAttribute('aria-label', `${legName(leg)} wind: ${known ? `${wholeSpeed(wind.speed)} from ${direction(wind.from)} degrees` : 'not set'}. Change it.`)
   }
   updateWindsDialog(settings)
 }
@@ -405,7 +410,7 @@ for (const leg of LEGS) {
   for (const part of ['speed', 'from'] as const) {
     windInput(leg, part).addEventListener('input', () => {
       // Only the field typed in changes, so the other keeps its full forecast precision
-      winds = { ...winds, [leg]: { ...winds[leg], [part]: parseFloat(windInput(leg, part).value) } }
+      winds = { ...winds, [leg]: { ...winds[leg], [part]: part === 'speed' ? toMph(parseFloat(windInput(leg, part).value)) : parseFloat(windInput(leg, part).value) } }
       windSource = 'edited'
       update()
     })
@@ -435,3 +440,13 @@ for (const dialog of [windsDialog, settingsDialog]) {
 updatePlace()
 update()
 void loadForecast()
+
+// PROTOTYPE, never merge: ?variant=A|B|C|D
+onUnit(() => {
+  canopyField.value = canopyFigure(canopyMph)
+  for (const label of document.querySelectorAll('.p-unit')) label.textContent = currentUnit()
+  for (const leg of LEGS) windInput(leg, 'speed').setAttribute('aria-label', `${legName(leg)} wind speed, ${currentUnit()}`)
+  showWindsInDialog()
+  update()
+})
+void import('./prototype/speedUnit')

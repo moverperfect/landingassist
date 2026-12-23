@@ -54,7 +54,7 @@
       <h2 id="winds-title" class="h5">Wind on each leg</h2>
       <table class="table table-sm align-middle text-center">
         <thead>
-          <tr><th scope="col">Leg</th><th scope="col">mph</th><th scope="col">From&nbsp;°</th><th scope="col">Crab</th></tr>
+          <tr><th scope="col">Leg</th><th scope="col" id="winds-unit-head"><span class="p-unit">mph</span></th><th scope="col">From&nbsp;°</th><th scope="col">Crab</th></tr>
         </thead>
         <tbody>
           <tr data-leg="downWind">
@@ -105,7 +105,7 @@
       <p class="small">With straight flight, each leg's ground track is straight and you crab into the wind, making two
         90° turns. Without it, you face along each leg and the wind drifts you.</p>
       <div class="settings-grid">
-        <label for="canopy-speed">Canopy speed (mph)</label>
+        <label for="canopy-speed">Canopy speed (<span class="p-unit">mph</span>)</label>
         <input id="canopy-speed" type="number" step="any" inputmode="decimal" value="20" />
         <label for="glide-ratio">Glide ratio</label>
         <input id="glide-ratio" type="number" step="any" inputmode="decimal" value="2.5" />

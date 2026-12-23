@@ -127,9 +127,127 @@ body {
   line-height: 1;
 }
 
-#forecast-hour {
+.hour-picker {
+  display: flex;
+  gap: 8px;
+  align-items: stretch;
+  margin-top: 4px;
+}
+
+.hour-picker[hidden] {
+  display: none;
+}
+
+.hour-step {
+  position: relative;
+  z-index: 1;
+  flex: 0 0 44px;
+  border: 1px solid #ccc;
+  border-radius: 8px;
+  background: #fff;
+  font-size: 24px;
+  line-height: 1;
+}
+
+.hour-step:disabled {
+  color: #aaa;
+}
+
+.hour-chart {
+  --hours: 48;
+  --thumb: 12px;
+
+  position: relative;
+  flex: 1;
+  height: 66px;
+}
+
+.hour-chart svg {
+  position: absolute;
+  inset: 0 0 auto;
   width: 100%;
-  height: 32px;
+  height: 50px;
+}
+
+.wind-top {
+  fill: #b9c7d6;
+}
+
+.wind-ground {
+  fill: #6c8299;
+}
+
+.wind-top.too-strong {
+  fill: #f1a9b0;
+}
+
+.wind-ground.too-strong {
+  fill: #b02a37;
+}
+
+.canopy-line {
+  fill: none;
+  stroke: #222;
+  stroke-dasharray: 6 4;
+  vector-effect: non-scaling-stroke;
+}
+
+.hour-days span {
+  position: absolute;
+  bottom: 0;
+  padding-left: 3px;
+  border-left: 2px solid #888;
+  font-size: 12px;
+  line-height: 14px;
+  min-height: 14px;
+  color: #555;
+}
+
+.hour-cursor {
+  --hour: 0;
+
+  position: absolute;
+  top: -3px;
+  left: calc((var(--hour) + 0.5) / var(--hours) * 100%);
+  width: 12px;
+  height: 56px;
+  margin-left: -6px;
+  border: 3px solid #0d6efd;
+  border-radius: 6px;
+  background: rgb(13 110 253 / 18%);
+  pointer-events: none;
+}
+
+/* The real slider lies unseen over the chart. A slider's thumb stops half its width from each
+   end, so it's sized to put the first and last hours in the middle of their bars. */
+#forecast-hour {
+  position: absolute;
+  top: 0;
+  left: calc(50% / var(--hours) - var(--thumb) / 2);
+  width: calc(100% - 100% / var(--hours) + var(--thumb));
+  height: 100%;
+  margin: 0;
+  appearance: none;
+  opacity: 0;
+  cursor: pointer;
+  touch-action: pan-y;
+}
+
+#forecast-hour::-webkit-slider-thumb {
+  appearance: none;
+  width: var(--thumb);
+  height: 66px;
+}
+
+#forecast-hour::-moz-range-thumb {
+  width: var(--thumb);
+  height: 66px;
+  border: 0;
+}
+
+#forecast-hour:focus-visible ~ .hour-cursor {
+  outline: 3px solid #222;
+  outline-offset: 1px;
 }
 
 .credit {

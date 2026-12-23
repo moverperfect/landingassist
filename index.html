@@ -23,7 +23,15 @@
         <a class="credit" href="https://open-meteo.com/" target="_blank" rel="noopener" aria-label="Weather data by Open-Meteo.com">Open-Meteo</a></span>
       <output id="forecast-time" for="forecast-hour">loading…</output>
     </div>
-    <input id="forecast-hour" type="range" min="0" max="11" value="0" step="1" disabled />
+    <div id="hour-picker" class="hour-picker">
+      <button id="hour-earlier" type="button" class="hour-step" aria-label="An hour earlier" disabled>‹</button>
+      <div id="hour-chart" class="hour-chart">
+        <svg aria-hidden="true"></svg>
+        <input id="forecast-hour" type="range" min="0" max="47" value="0" step="1" disabled />
+      </div>
+      <button id="hour-later" type="button" class="hour-step" aria-label="An hour later" disabled>›</button>
+    </div>
+    <p id="hour-wind" class="panel-note"></p>
     <p id="wind-source" class="panel-note"></p>
     <p id="location-status" class="panel-note" role="status" hidden></p>
     <p id="landing-note" class="panel-note" hidden></p>
